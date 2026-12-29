@@ -1,1262 +1,1074 @@
-/**
- * ============================================================================
- * JejakLestari Bali — js/script.js
- * Motion & Interaction Engine (macOS / iOS-inspired spring physics)
- * Terinspirasi dari struktur & tab lovebali.baliprov.go.id
- * ============================================================================
- */
-(() => {
-  'use strict';
+/* =========================================================
+   JEJAKLESTARI BALI — INTERAKSI EDITORIAL SMOOTH (60FPS)
+   Tanpa form, tanpa input user, tanpa backsound.
+========================================================= */
 
-  const CONFIG = {
-    heroAutoplayMs: 5600,
-    heroSwipeThresholdPx: 52,
-    heroFlickVelocity: 0.35,
-    heroDragResistance: 0.28,
-    headerScrollThreshold: 48,
-    backToTopThreshold: 420,
-    parallaxStrength: 0.16,
-    tiltMaxDeg: 6.5,
-    tiltLerp: 0.14,
-    filterExitMs: 180,
-    staggerStepMs: 55,
-    staggerCapMs: 385,
-  };
+const state = {
+  activeCategory: "Semua",
+  activeTabDD: Object.keys(DOS_DONTS_DATA)[0],
+  factIndex: 0,
+  factAnimating: false,
+  slideIndex: 0,
+  slidePaused: false,
+  slideTimer: null,
+  currentArticleId: null,
+  ddAnimating: false,
+  carousels: {}
+};
 
-  const prefersReducedMotion = () =>
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* =========================================================
+   UTILITAS
+========================================================= */
+function escapeHTML(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
 
-  const isFinePointer = () =>
-    window.matchMedia &&
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+function pad2(num) {
+  return String(num).padStart(2, "0");
+}
 
-  const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
-  const lerp = (start, end, amt) => start + (end - start) * amt;
-  const pad2 = (n) => String(n).padStart(2, '0');
-  const qs = (sel, root = document) => root.querySelector(sel);
-  const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+let toastTimer = null;
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
+}
 
-  const debounce = (fn, wait = 120) => {
-    let timer;
-    return (...args) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => fn(...args), wait);
-    };
-  };
-
-  // Simpan callback scroll agar cukup 1 loop requestAnimationFrame (60–120fps)
-  const scrollSubscribers = new Set();
-  let scrollTicking = false;
-
-  function onScrollFrame(callback) {
-    scrollSubscribers.add(callback);
-    callback(window.scrollY);
+async function copyText(text, successMessage = "Berhasil disalin") {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(successMessage);
+  } catch {
+    const temp = document.createElement("textarea");
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    document.body.removeChild(temp);
+    showToast(successMessage);
   }
+}
 
-  function bindMasterScrollEngine() {
-    const run = () => {
-      const y = window.scrollY || window.pageYOffset || 0;
-      scrollSubscribers.forEach((cb) => cb(y));
-      scrollTicking = false;
+function bindImageFallbacks(root = document) {
+  root.querySelectorAll("img[data-fallback]").forEach((img) => {
+    if (img.dataset.boundFallback === "1") return;
+    img.dataset.boundFallback = "1";
+    const apply = () => {
+      if (img.dataset.fallbackApplied === "1") return;
+      img.dataset.fallbackApplied = "1";
+      img.src = img.dataset.fallback;
     };
+    img.addEventListener("error", apply);
+    if (img.complete && img.naturalWidth === 0) apply();
+  });
+}
 
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (!scrollTicking) {
-          scrollTicking = true;
-          window.requestAnimationFrame(run);
-        }
-      },
-      { passive: true }
-    );
-
-    window.addEventListener(
-      'resize',
-      debounce(() => {
-        if (!scrollTicking) {
-          scrollTicking = true;
-          window.requestAnimationFrame(run);
-        }
-      }, 100),
-      { passive: true }
-    );
+/* =========================================================
+   SLIDING INDICATOR HELPER (UNTUK TAB & FLOATING NAV)
+========================================================= */
+function moveIndicator(indicator, targetEl, immediate = false) {
+  if (!indicator || !targetEl) return;
+  if (immediate) indicator.style.transition = "none";
+  indicator.style.width = `${targetEl.offsetWidth}px`;
+  indicator.style.height = `${targetEl.offsetHeight}px`;
+  indicator.style.transform = `translate3d(${targetEl.offsetLeft}px, ${targetEl.offsetTop}px, 0)`;
+  if (immediate) {
+    void indicator.offsetWidth;
+    indicator.style.transition = "";
   }
+}
 
-  /* ==========================================================================
-   * 1. HEADER, NAV TABS (ala Love Bali), DROPDOWN, MOBILE DRAWER & SCROLL-SPY
-   * ========================================================================== */
-  function initHeaderAndTabs() {
-    const header = qs('[data-header], .site-header, header');
-    const progressBar = qs('[data-scroll-progress], .scroll-progress');
-    const navList = qs('[data-nav-list], .nav-links');
-    const navLinks = navList ? qsa('a[href^="#"]', navList) : [];
-    const navIndicator = navList ? ensureChild(navList, 'span', 'jl-nav-indicator') : null;
+/* =========================================================
+   HERO SLIDESHOW
+========================================================= */
+function initHeroSlideshow() {
+  const wrap = document.getElementById("hero-slideshow");
+  const locationEl = document.getElementById("slideshow-location");
+  const indexEl = document.getElementById("slideshow-index");
+  const dotsWrap = document.getElementById("slideshow-dots");
+  const progressBar = document.getElementById("slideshow-progress");
+  const prevBtn = document.getElementById("slide-prev-btn");
+  const nextBtn = document.getElementById("slide-next-btn");
+  const toggleBtn = document.getElementById("slide-toggle-btn");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // 1a. Scroll state header (transparan di hero -> frosted putih saat di-scroll)
-    if (header) {
-      onScrollFrame((y) => {
-        const scrolled = y > CONFIG.headerScrollThreshold;
-        header.classList.toggle('is-scrolled', scrolled);
-      });
-    }
+  wrap.innerHTML = HERO_SLIDES.map((s, idx) => `
+    <img
+      class="hero-slide ${idx === 0 ? "is-active" : ""}"
+      src="${s.image}"
+      data-fallback="${s.fallback}"
+      alt="${escapeHTML(s.label)}"
+      referrerpolicy="no-referrer"
+    />
+  `).join("");
+  bindImageFallbacks(wrap);
 
-    // 1b. Garis progres baca tipis di atas layar
-    if (progressBar) {
-      onScrollFrame((y) => {
-        const maxScroll = Math.max(
-          document.documentElement.scrollHeight - window.innerHeight,
-          1
-        );
-        const ratio = clamp(y / maxScroll, 0, 1);
-        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      });
-    }
+  dotsWrap.innerHTML = HERO_SLIDES.map((s, idx) => `
+    <button
+      type="button"
+      class="slideshow-dot ${idx === 0 ? "is-active" : ""}"
+      aria-label="Tampilkan ${escapeHTML(s.label)}"
+      data-slide-idx="${idx}"
+    ></button>
+  `).join("");
 
-    // 1c. Indikator pil/underline geser halus pada tab navbar desktop
-    function moveNavIndicator(targetEl) {
-      if (!navIndicator || !navList) return;
-      if (!targetEl || window.innerWidth < 960) {
-        navIndicator.style.opacity = '0';
-        return;
-      }
-      const x = targetEl.offsetLeft;
-      const w = targetEl.offsetWidth;
-      navIndicator.style.opacity = '1';
-      navIndicator.style.width = `${w}px`;
-      navIndicator.style.transform = `translate3d(${x}px, 0, 0)`;
-    }
+  const slideImgs = wrap.querySelectorAll(".hero-slide");
+  const dots = dotsWrap.querySelectorAll(".slideshow-dot");
 
-    // Hover preview lembut di desktop
-    navLinks.forEach((link) => {
-      link.addEventListener('pointerenter', () => {
-        if (isFinePointer()) moveNavIndicator(link);
-      });
-    });
-
-    if (navList) {
-      navList.addEventListener('pointerleave', () => {
-        const active = qs('.is-active', navList);
-        if (active) moveNavIndicator(active);
-        else if (navIndicator) navIndicator.style.opacity = '0';
-      });
-    }
-
-    // 1d. Scroll-spy otomatis mengikuti section yang terlihat
-    const spySections = navLinks
-      .map((link) => {
-        const id = link.getAttribute('href');
-        if (!id || id === '#') return null;
-        const section = qs(id);
-        return section ? { link, section } : null;
-      })
-      .filter(Boolean);
-
-    if (spySections.length && 'IntersectionObserver' in window) {
-      const visibleMap = new Map();
-      const setActiveNav = (activeLink) => {
-        navLinks.forEach((l) => {
-          const match = l === activeLink;
-          l.classList.toggle('is-active', match);
-          if (match) l.setAttribute('aria-current', 'page');
-          else l.removeAttribute('aria-current');
-        });
-        moveNavIndicator(activeLink);
-      };
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              visibleMap.set(entry.target, entry.intersectionRatio);
-            } else {
-              visibleMap.delete(entry.target);
-            }
-          });
-
-          let best = null;
-          let bestRatio = 0;
-          visibleMap.forEach((ratio, sec) => {
-            if (ratio > bestRatio) {
-              bestRatio = ratio;
-              best = sec;
-            }
-          });
-
-          if (best) {
-            const match = spySections.find((item) => item.section === best);
-            if (match) setActiveNav(match.link);
-          }
-        },
-        {
-          rootMargin: '-25% 0px -55% 0px',
-          threshold: [0.05, 0.2, 0.45, 0.7],
-        }
-      );
-
-      spySections.forEach(({ section }) => observer.observe(section));
-      window.addEventListener(
-        'resize',
-        debounce(() => {
-          const active = navList ? qs('.is-active', navList) : null;
-          if (active) moveNavIndicator(active);
-        }, 120),
-        { passive: true }
-      );
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => {
-          const active = navList ? qs('.is-active', navList) : null;
-          if (active) moveNavIndicator(active);
-        });
-      }
-    }
-
-    // 1e. Dropdown tab (seperti "Tourist Levy ▾", "Partner ▾" di Love Bali)
-    const dropdowns = qsa('[data-dropdown], .nav-dropdown');
-    const closeAllDropdowns = (except = null) => {
-      dropdowns.forEach((dd) => {
-        if (dd === except) return;
-        dd.classList.remove('is-open');
-        const trigger = qs('[data-dropdown-trigger], button, .dropdown-toggle', dd);
-        if (trigger) trigger.setAttribute('aria-expanded', 'false');
-      });
-    };
-
-    dropdowns.forEach((dd) => {
-      const trigger = qs('[data-dropdown-trigger], button, .dropdown-toggle', dd);
-      if (!trigger) return;
-      let leaveTimer;
-
-      trigger.setAttribute('aria-expanded', 'false');
-      trigger.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const willOpen = !dd.classList.contains('is-open');
-        closeAllDropdowns(dd);
-        dd.classList.toggle('is-open', willOpen);
-        trigger.setAttribute('aria-expanded', String(willOpen));
-      });
-
-      dd.addEventListener('pointerenter', () => {
-        if (!isFinePointer()) return;
-        clearTimeout(leaveTimer);
-        closeAllDropdowns(dd);
-        dd.classList.add('is-open');
-        trigger.setAttribute('aria-expanded', 'true');
-      });
-
-      dd.addEventListener('pointerleave', () => {
-        if (!isFinePointer()) return;
-        leaveTimer = setTimeout(() => {
-          dd.classList.remove('is-open');
-          trigger.setAttribute('aria-expanded', 'false');
-        }, 140);
-      });
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('[data-dropdown], .nav-dropdown')) {
-        closeAllDropdowns();
-      }
-    });
-
-    // 1f. Drawer menu mobile + animasi item bertingkat
-    const menuBtn = qs('[data-menu-toggle], .menu-toggle, .hamburger');
-    const drawer = qs('[data-mobile-drawer], .mobile-drawer, .nav-drawer');
-    const drawerBackdrop = qs('[data-drawer-backdrop], .drawer-backdrop');
-
-    const setDrawerOpen = (open) => {
-      if (!drawer || !menuBtn) return;
-      drawer.classList.toggle('is-open', open);
-      menuBtn.classList.toggle('is-open', open);
-      menuBtn.setAttribute('aria-expanded', String(open));
-      drawer.setAttribute('aria-hidden', String(!open));
-      if (drawerBackdrop) drawerBackdrop.classList.toggle('is-open', open);
-      document.body.classList.toggle('is-scroll-locked', open);
-
-      if (open) {
-        const items = qsa('a, button', drawer);
-        items.forEach((el, i) => {
-          el.style.setProperty('--drawer-i', String(i));
-        });
-      }
-    };
-
-    if (menuBtn && drawer) {
-      menuBtn.setAttribute('aria-expanded', 'false');
-      menuBtn.addEventListener('click', () => {
-        setDrawerOpen(!drawer.classList.contains('is-open'));
-      });
-
-      if (drawerBackdrop) {
-        drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
-      }
-
-      qsa('[data-drawer-close], a[href^="#"]', drawer).forEach((el) => {
-        el.addEventListener('click', () => setDrawerOpen(false));
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
-          setDrawerOpen(false);
-          menuBtn.focus();
-        }
-      });
+  function restartProgress() {
+    progressBar.classList.remove("is-running", "is-paused");
+    void progressBar.offsetWidth;
+    if (!state.slidePaused && !reduceMotion) {
+      progressBar.classList.add("is-running");
     }
   }
 
-  /* ==========================================================================
-   * 2. HERO COVER SLIDER — Auto-Rotate + Swipe/Drag Pegas (TANPA Play/Pause & Panah)
-   * ========================================================================== */
-  function initHeroSlider() {
-    const hero = qs('[data-hero], .hero-slider, .hero');
-    if (!hero) return;
+  function showSlide(nextIdx, animateCaption = true) {
+    state.slideIndex = (nextIdx + HERO_SLIDES.length) % HERO_SLIDES.length;
+    slideImgs.forEach((img, i) => img.classList.toggle("is-active", i === state.slideIndex));
+    dots.forEach((dot, i) => dot.classList.toggle("is-active", i === state.slideIndex));
+    indexEl.textContent = `${pad2(state.slideIndex + 1)} / ${pad2(HERO_SLIDES.length)}`;
 
-    // Bersihkan / sembunyikan kontrol play/pause & panah kiri-kanan lama jika masih ada
-    qsa(
-      '.hero-controls, .hero-prev, .hero-next, .hero-play, .hero-pause, [data-hero-prev], [data-hero-next], [data-hero-toggle]',
-      hero
-    ).forEach((el) => el.remove());
-
-    const slides = qsa('[data-hero-slide], .hero-slide', hero);
-    if (!slides.length) return;
-
-    const track = qs('[data-hero-track], .hero-slides', hero) || slides[0].parentElement;
-    const counterEl = qs('[data-hero-counter], .hero-counter', hero);
-    const progressFill = qs('[data-hero-progress], .hero-progress-fill', hero);
-    const dotsWrap = qs('[data-hero-dots], .hero-dots', hero);
-    const eyebrowEl = qs('[data-hero-eyebrow], .hero-eyebrow, .hero-location', hero);
-    const titleEl = qs('[data-hero-title], .hero-title', hero);
-    const descEl = qs('[data-hero-desc], .hero-desc', hero);
-
-    // Pastikan scroll vertikal di layar sentuh tetap native & mulus
-    hero.style.touchAction = 'pan-y';
-
-    let dots = dotsWrap ? qsa('button, .hero-dot', dotsWrap) : [];
-    if (dotsWrap && dots.length !== slides.length) {
-      dotsWrap.innerHTML = '';
-      dots = slides.map((_, idx) => {
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = 'hero-dot';
-        dot.setAttribute('aria-label', `Tampilkan sampul ${idx + 1} dari ${slides.length}`);
-        dotsWrap.appendChild(dot);
-        return dot;
-      });
+    const nextLabel = HERO_SLIDES[state.slideIndex].label;
+    if (!animateCaption) {
+      locationEl.textContent = nextLabel;
+    } else {
+      locationEl.classList.add("is-changing");
+      setTimeout(() => {
+        locationEl.textContent = nextLabel;
+        locationEl.classList.remove("is-changing");
+      }, 220);
     }
+    restartProgress();
+  }
 
-    let current = slides.findIndex((s) => s.classList.contains('is-active'));
-    if (current < 0) current = 0;
+  function scheduleAuto() {
+    clearInterval(state.slideTimer);
+    if (state.slidePaused || reduceMotion) return;
+    state.slideTimer = setInterval(() => showSlide(state.slideIndex + 1, true), 5600);
+  }
 
-    let rafId = null;
-    let progressStart = performance.now();
-    let isDragging = false;
-    let isPageHidden = document.hidden;
+  prevBtn.addEventListener("click", () => {
+    showSlide(state.slideIndex - 1, true);
+    scheduleAuto();
+  });
 
-    const updateCopyFromSlide = (slide) => {
-      const nextEyebrow = slide.dataset.eyebrow || slide.dataset.location;
-      const nextTitle = slide.dataset.title;
-      const nextDesc = slide.dataset.desc;
+  nextBtn.addEventListener("click", () => {
+    showSlide(state.slideIndex + 1, true);
+    scheduleAuto();
+  });
 
-      const swapText = (el, html, useText = true) => {
-        if (!el || html === undefined) return;
-        if (prefersReducedMotion()) {
-          if (useText) el.textContent = html;
-          else el.innerHTML = html;
-          return;
-        }
-        el.classList.remove('is-text-enter');
-        el.classList.add('is-text-exit');
-        setTimeout(() => {
-          if (useText) el.textContent = html;
-          else el.innerHTML = html;
-          el.classList.remove('is-text-exit');
-          void el.offsetWidth;
-          el.classList.add('is-text-enter');
-        }, 160);
-      };
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const target = Number(dot.dataset.slideIdx);
+      if (target === state.slideIndex) return;
+      showSlide(target, true);
+      scheduleAuto();
+    });
+  });
 
-      if (nextEyebrow) swapText(eyebrowEl, nextEyebrow, true);
-      if (nextTitle) swapText(titleEl, nextTitle, false);
-      if (nextDesc) swapText(descEl, nextDesc, true);
-    };
+  toggleBtn.addEventListener("click", () => {
+    state.slidePaused = !state.slidePaused;
+    toggleBtn.classList.toggle("is-paused", state.slidePaused);
+    toggleBtn.setAttribute("aria-pressed", String(state.slidePaused));
+    toggleBtn.setAttribute("aria-label", state.slidePaused ? "Putar slideshow" : "Jeda slideshow");
+    if (state.slidePaused) {
+      clearInterval(state.slideTimer);
+      progressBar.classList.add("is-paused");
+    } else {
+      restartProgress();
+      scheduleAuto();
+    }
+  });
 
-    const renderSlideState = (nextIdx, animateCopy = true) => {
-      const total = slides.length;
-      const safeIdx = ((nextIdx % total) + total) % total;
-      const prevIdx = current;
-      current = safeIdx;
+  showSlide(0, false);
+  scheduleAuto();
+}
 
+/* =========================================================
+   REUSABLE CAROUSEL DENGAN CLEANUP (AMAN SAAT RE-FILTER)
+========================================================= */
+function setupCarousel({ key, trackId, prevId, nextId, dotsId, labelPrefix }) {
+  if (state.carousels[key]) {
+    state.carousels[key].abort();
+  }
+  const controller = new AbortController();
+  state.carousels[key] = controller;
+  const { signal } = controller;
+
+  const track = document.getElementById(trackId);
+  const prevBtn = document.getElementById(prevId);
+  const nextBtn = document.getElementById(nextId);
+  const dotsWrap = document.getElementById(dotsId);
+  if (!track) return;
+
+  const slides = Array.from(track.children);
+  track.classList.toggle("is-single", slides.length === 1);
+
+  if (dotsWrap) {
+    dotsWrap.innerHTML = slides.length > 1
+      ? slides.map((_, i) => `
+          <button
+            type="button"
+            class="carousel-dot ${i === 0 ? "is-active" : ""}"
+            aria-label="${escapeHTML(labelPrefix)} ${i + 1}"
+            data-index="${i}"
+          ></button>
+        `).join("")
+      : "";
+  }
+
+  const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll(".carousel-dot")) : [];
+
+  const updateState = () => {
+    const maxScroll = Math.max(track.scrollWidth - track.clientWidth, 0);
+    if (prevBtn) prevBtn.disabled = slides.length <= 1 || track.scrollLeft <= 4;
+    if (nextBtn) nextBtn.disabled = slides.length <= 1 || track.scrollLeft >= maxScroll - 4;
+
+    if (dots.length > 0) {
+      const origin = track.scrollLeft + track.offsetLeft;
+      let activeIdx = 0;
+      let bestDist = Infinity;
       slides.forEach((slide, i) => {
-        const active = i === current;
-        slide.classList.toggle('is-active', active);
-        slide.classList.toggle('is-prev', i === prevIdx && i !== current);
-        slide.setAttribute('aria-hidden', String(!active));
-      });
-
-      dots.forEach((dot, i) => {
-        const active = i === current;
-        dot.classList.toggle('is-active', active);
-        dot.setAttribute('aria-current', active ? 'true' : 'false');
-      });
-
-      if (counterEl) {
-        counterEl.textContent = `${pad2(current + 1)} / ${pad2(total)}`;
-      }
-
-      if (animateCopy && prevIdx !== current) {
-        updateCopyFromSlide(slides[current]);
-      }
-
-      progressStart = performance.now();
-      if (progressFill) {
-        progressFill.style.transform = 'scaleX(0)';
-      }
-    };
-
-    const tickProgress = (now) => {
-      if (slides.length > 1 && !isDragging && !isPageHidden) {
-        const elapsed = now - progressStart;
-        const pct = clamp(elapsed / CONFIG.heroAutoplayMs, 0, 1);
-
-        if (progressFill) {
-          progressFill.style.transform = `scaleX(${pct.toFixed(4)})`;
-        }
-
-        if (elapsed >= CONFIG.heroAutoplayMs) {
-          renderSlideState(current + 1, true);
-        }
-      } else {
-        // Bekukan progres saat user sedang menggeser atau tab tidak aktif
-        progressStart = now - (getCurrentProgressRatio() * CONFIG.heroAutoplayMs);
-      }
-      rafId = window.requestAnimationFrame(tickProgress);
-    };
-
-    const getCurrentProgressRatio = () => {
-      if (!progressFill) return 0;
-      const match = /scaleX\(([\d.]+)\)/.exec(progressFill.style.transform || '');
-      return match ? clamp(parseFloat(match[1]), 0, 1) : 0;
-    };
-
-    // Navigasi klik lewat dot indicator
-    dots.forEach((dot, idx) => {
-      dot.addEventListener('click', () => {
-        if (idx !== current) renderSlideState(idx, true);
-      });
-    });
-
-    // Swipe / drag dengan pointer events + rubber-band feel iOS
-    let pointerId = null;
-    let startX = 0;
-    let startY = 0;
-    let startTime = 0;
-    let deltaX = 0;
-    let dragAxis = null; // null | 'x' | 'y'
-
-    const resetTrackTransform = (spring = true) => {
-      if (!track || prefersReducedMotion()) return;
-      track.style.transition = spring
-        ? 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)'
-        : 'none';
-      track.style.transform = 'translate3d(0, 0, 0)';
-    };
-
-    hero.addEventListener('pointerdown', (e) => {
-      if (slides.length <= 1) return;
-      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-      if (e.target.closest('a, button, input, select, textarea, [data-no-swipe]')) return;
-
-      pointerId = e.pointerId;
-      startX = e.clientX;
-      startY = e.clientY;
-      startTime = performance.now();
-      deltaX = 0;
-      dragAxis = null;
-    });
-
-    hero.addEventListener('pointermove', (e) => {
-      if (pointerId === null || e.pointerId !== pointerId) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-
-      if (dragAxis === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-        dragAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-        if (dragAxis === 'x') {
-          isDragging = true;
-          hero.classList.add('is-dragging');
-          if (hero.setPointerCapture) {
-            try {
-              hero.setPointerCapture(pointerId);
-            } catch (_) {
-              /* abaikan jika browser tidak mendukung capture */
-            }
-          }
-          if (track) track.style.transition = 'none';
-        }
-      }
-
-      if (dragAxis === 'x') {
-        deltaX = dx;
-        if (track && !prefersReducedMotion()) {
-          const offset = deltaX * CONFIG.heroDragResistance;
-          track.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
-        }
-      }
-    });
-
-    const endDrag = (e) => {
-      if (pointerId === null || (e && e.pointerId !== undefined && e.pointerId !== pointerId)) {
-        return;
-      }
-
-      if (dragAxis === 'x') {
-        const elapsed = Math.max(performance.now() - startTime, 1);
-        const velocity = Math.abs(deltaX) / elapsed;
-        const shouldSlide =
-          Math.abs(deltaX) > CONFIG.heroSwipeThresholdPx ||
-          (velocity > CONFIG.heroFlickVelocity && Math.abs(deltaX) > 22);
-
-        if (shouldSlide) {
-          renderSlideState(deltaX < 0 ? current + 1 : current - 1, true);
-        }
-        resetTrackTransform(true);
-      }
-
-      pointerId = null;
-      dragAxis = null;
-      isDragging = false;
-      hero.classList.remove('is-dragging');
-    };
-
-    hero.addEventListener('pointerup', endDrag);
-    hero.addEventListener('pointercancel', endDrag);
-    hero.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'mouse' && isDragging) endDrag(e);
-    });
-
-    // Parallax halus hero saat halaman di-scroll
-    if (track && !prefersReducedMotion()) {
-      onScrollFrame((y) => {
-        const heroHeight = hero.offsetHeight || window.innerHeight;
-        if (y <= heroHeight + 80) {
-          const py = clamp(y * CONFIG.parallaxStrength, 0, 140);
-          hero.style.setProperty('--hero-parallax-y', `${py.toFixed(2)}px`);
-          hero.style.setProperty(
-            '--hero-fade-opacity',
-            clamp(1 - y / (heroHeight * 1.15), 0.15, 1).toFixed(3)
-          );
+        const dist = Math.abs(slide.offsetLeft - origin);
+        if (dist < bestDist) {
+          bestDist = dist;
+          activeIdx = i;
         }
       });
+      if (maxScroll > 0 && track.scrollLeft >= maxScroll - 6) {
+        activeIdx = slides.length - 1;
+      }
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === activeIdx));
     }
-
-    document.addEventListener('visibilitychange', () => {
-      isPageHidden = document.hidden;
-      if (!isPageHidden) progressStart = performance.now() - (getCurrentProgressRatio() * CONFIG.heroAutoplayMs);
-    });
-
-    // Inisialisasi awal
-    renderSlideState(current, false);
-    if (!prefersReducedMotion() || slides.length > 1) {
-      rafId = window.requestAnimationFrame(tickProgress);
-    }
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }
-
-  /* ==========================================================================
-   * 3. SPOTLIGHT MASTER-DETAIL (ala "Places of Interest" & "Events" Love Bali)
-   *    Klik thumbnail kanan -> kartu utama kiri morph/crossfade halus
-   * ========================================================================== */
-  function initSpotlightShowcase() {
-    qsa('[data-spotlight], .spotlight-section').forEach((section) => {
-      const stage = qs('[data-spotlight-stage], .spotlight-main', section);
-      const thumbs = qsa('[data-spotlight-item], .spotlight-thumb', section);
-      if (!stage || !thumbs.length) return;
-
-      const stageImg = qs('[data-spotlight-img], img', stage);
-      const stageTag = qs('[data-spotlight-tag], .spotlight-tag', stage);
-      const stageTitle = qs('[data-spotlight-title], h3, h4', stage);
-      const stageLoc = qs('[data-spotlight-location], .spotlight-location', stage);
-      const stageDesc = qs('[data-spotlight-desc], p', stage);
-      const stageLink = qs('[data-spotlight-link], a', stage);
-
-      let swapTimer = null;
-
-      const activate = (item, immediate = false) => {
-        thumbs.forEach((t) => {
-          const active = t === item;
-          t.classList.toggle('is-active', active);
-          t.setAttribute('aria-pressed', String(active));
-        });
-
-        const data = item.dataset;
-        const apply = () => {
-          if (stageImg && data.img) {
-            stageImg.src = data.img;
-            stageImg.alt = data.title || 'Destinasi Bali';
-          }
-          if (stageTag && data.tag) stageTag.textContent = data.tag;
-          if (stageTitle && data.title) stageTitle.textContent = data.title;
-          if (stageLoc && data.location) stageLoc.textContent = data.location;
-          if (stageDesc && data.desc) stageDesc.textContent = data.desc;
-          if (stageLink && data.href) stageLink.setAttribute('href', data.href);
-        };
-
-        if (immediate || prefersReducedMotion()) {
-          apply();
-          return;
-        }
-
-        clearTimeout(swapTimer);
-        stage.classList.remove('is-swapping-in');
-        stage.classList.add('is-swapping-out');
-
-        swapTimer = setTimeout(() => {
-          apply();
-          stage.classList.remove('is-swapping-out');
-          void stage.offsetWidth;
-          stage.classList.add('is-swapping-in');
-        }, 170);
-      };
-
-      thumbs.forEach((item) => {
-        item.addEventListener('click', (e) => {
-          if (item.classList.contains('is-active')) return;
-          e.preventDefault();
-          activate(item, false);
-        });
-      });
-
-      const initial = thumbs.find((t) => t.classList.contains('is-active')) || thumbs[0];
-      if (initial) activate(initial, true);
-    });
-  }
-
-  /* ==========================================================================
-   * 4. FILTER KATEGORI JURNAL & AKSI NYATA (Mobile-First + Sliding Liquid Pill)
-   *    Jelas terlihat aktif di mobile, auto-center tanpa menggeser halaman vertikal
-   * ========================================================================== */
-  function initSegmentedFilters() {
-    const groups = qsa(
-      '[data-filter-group], .journal-filters, .aksi-filters, .category-filters'
-    );
-
-    groups.forEach((group, groupIndex) => {
-      const groupName = group.dataset.filterGroup || `group-${groupIndex}`;
-      const bar = qs('[data-filter-bar], .filter-bar, .filter-pills', group) || group;
-      const buttons = qsa('[data-filter], .filter-btn, .category-pill', bar);
-      if (!buttons.length) return;
-
-      // Cari target grid kartu yang sesuai (via selector data-filter-target atau saudara terdekat)
-      let grid = null;
-      if (group.dataset.filterTarget) {
-        grid = qs(group.dataset.filterTarget);
-      } else {
-        const parentSec = group.closest('section') || document;
-        grid = qs(`[data-filter-items="${groupName}"]`, parentSec) ||
-          qs('[data-filter-items], .journal-grid, .aksi-grid, .cards-grid', parentSec);
-      }
-      if (!grid) return;
-
-      const items = qsa('[data-category]', grid);
-      const statusEl =
-        qs(`[data-filter-status="${groupName}"]`) ||
-        qs('[data-filter-status]', group.closest('section') || group);
-      const emptyEl = qs('[data-filter-empty]', group.closest('section') || grid.parentElement);
-
-      // Pastikan posisi relative & buat elemen sliding pill otomatis
-      const barStyle = window.getComputedStyle(bar);
-      if (barStyle.position === 'static') bar.style.position = 'relative';
-
-      const pill = ensureChild(bar, 'span', 'jl-filter-pill');
-      pill.setAttribute('aria-hidden', 'true');
-
-      let runId = 0;
-
-      const syncPillPosition = (activeBtn, smooth = true) => {
-        if (!activeBtn) return;
-        const x = activeBtn.offsetLeft;
-        const y = activeBtn.offsetTop;
-        const w = activeBtn.offsetWidth;
-        const h = activeBtn.offsetHeight;
-
-        if (!smooth || prefersReducedMotion()) {
-          pill.style.transition = 'none';
-        } else {
-          pill.style.transition = '';
-        }
-
-        pill.style.width = `${w}px`;
-        pill.style.height = `${h}px`;
-        pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-
-        if (!smooth) {
-          void pill.offsetWidth;
-          pill.style.transition = '';
-        }
-      };
-
-      // Tengahkan tombol aktif secara horizontal di mobile TANPA scroll vertikal halaman
-      const centerButtonInBar = (btn) => {
-        if (!btn || bar.scrollWidth <= bar.clientWidth + 4) return;
-        const targetLeft = btn.offsetLeft - bar.clientWidth / 2 + btn.offsetWidth / 2;
-        const maxLeft = bar.scrollWidth - bar.clientWidth;
-        bar.scrollTo({
-          left: clamp(targetLeft, 0, maxLeft),
-          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        });
-      };
-
-      const updateScrollFadeEdges = () => {
-        const overflow = bar.scrollWidth > bar.clientWidth + 4;
-        bar.classList.toggle('is-scrollable', overflow);
-        bar.classList.toggle('has-scroll-left', overflow && bar.scrollLeft > 6);
-        bar.classList.toggle(
-          'has-scroll-right',
-          overflow && bar.scrollLeft < bar.scrollWidth - bar.clientWidth - 6
-        );
-      };
-
-      const matchesCategory = (item, filterVal) => {
-        const normalized = (filterVal || 'all').toLowerCase().trim();
-        if (normalized === 'all' || normalized === 'semua') return true;
-        const raw = (item.dataset.category || '').toLowerCase();
-        return raw
-          .split(/[,|]+/)
-          .map((s) => s.trim())
-          .includes(normalized);
-      };
-
-      const applyFilter = (btn, instant = false) => {
-        const filterVal = btn.dataset.filter || 'semua';
-        const labelText = (btn.dataset.label || btn.textContent || filterVal).trim();
-        const myRunId = ++runId;
-
-        buttons.forEach((b) => {
-          const isActive = b === btn;
-          b.classList.toggle('is-active', isActive);
-          b.setAttribute('aria-pressed', String(isActive));
-          b.setAttribute('aria-selected', String(isActive));
-        });
-
-        syncPillPosition(btn, !instant);
-        centerButtonInBar(btn);
-
-        const matched = items.filter((item) => matchesCategory(item, filterVal));
-        const unmatched = items.filter((item) => !matched.includes(item));
-
-        if (statusEl) {
-          statusEl.textContent = `${labelText} · ${matched.length} item`;
-          statusEl.dataset.activeCategory = filterVal;
-        }
-
-        if (emptyEl) {
-          emptyEl.hidden = matched.length > 0;
-        }
-
-        if (instant || prefersReducedMotion()) {
-          unmatched.forEach((el) => {
-            el.hidden = true;
-            el.classList.remove('is-filter-enter', 'is-filter-exit');
-          });
-          matched.forEach((el) => {
-            el.hidden = false;
-            el.classList.remove('is-filter-exit');
-            el.classList.add('is-filter-enter');
-          });
-          return;
-        }
-
-        // Fase keluar yang halus
-        items.forEach((el) => {
-          if (!el.hidden) {
-            el.classList.remove('is-filter-enter');
-            el.classList.add('is-filter-exit');
-          }
-        });
-
-        setTimeout(() => {
-          if (myRunId !== runId) return; // cegah race condition saat user tap cepat
-
-          unmatched.forEach((el) => {
-            el.hidden = true;
-            el.classList.remove('is-filter-exit', 'is-filter-enter');
-          });
-
-          matched.forEach((el, i) => {
-            el.hidden = false;
-            el.style.setProperty('--stagger-delay', `${Math.min(i * CONFIG.staggerStepMs, CONFIG.staggerCapMs)}ms`);
-            el.classList.remove('is-filter-exit');
-            void el.offsetWidth;
-            el.classList.add('is-filter-enter');
-          });
-        }, CONFIG.filterExitMs);
-      };
-
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (btn.classList.contains('is-active')) {
-            centerButtonInBar(btn);
-            return;
-          }
-          applyFilter(btn, false);
-        });
-      });
-
-      bar.addEventListener('scroll', updateScrollFadeEdges, { passive: true });
-
-      const recalc = () => {
-        const active = buttons.find((b) => b.classList.contains('is-active')) || buttons[0];
-        syncPillPosition(active, false);
-        updateScrollFadeEdges();
-      };
-
-      if ('ResizeObserver' in window) {
-        const ro = new ResizeObserver(debounce(recalc, 60));
-        ro.observe(bar);
-      } else {
-        window.addEventListener('resize', debounce(recalc, 100), { passive: true });
-      }
-
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(recalc);
-      }
-
-      const initialBtn = buttons.find((b) => b.classList.contains('is-active')) || buttons[0];
-      applyFilter(initialBtn, true);
-      window.requestAnimationFrame(() => updateScrollFadeEdges());
-    });
-  }
-
-  /* ==========================================================================
-   * 5. SCROLL REVEAL STAGGER & ANIMASI ANGKA STATISTIK
-   * ========================================================================== */
-  function initScrollReveals() {
-    const revealEls = qsa(
-      '[data-reveal], .reveal, .fact-card, .journal-card, .aksi-card, .dest-card, .editorial-block'
-    );
-
-    if (revealEls.length) {
-      if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
-        revealEls.forEach((el) => el.classList.add('is-visible'));
-      } else {
-        // Beri stagger delay otomatis antar kartu yang bersebelahan
-        const parentCounters = new WeakMap();
-        revealEls.forEach((el) => {
-          const parent = el.parentElement;
-          const idx = parent ? (parentCounters.get(parent) || 0) : 0;
-          if (parent) parentCounters.set(parent, idx + 1);
-          const delay = Math.min(idx * CONFIG.staggerStepMs, CONFIG.staggerCapMs);
-          if (!el.style.getPropertyValue('--reveal-delay')) {
-            el.style.setProperty('--reveal-delay', `${delay}ms`);
-          }
-        });
-
-        const io = new IntersectionObserver(
-          (entries, obs) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add('is-visible');
-              obs.unobserve(entry.target);
-            });
-          },
-          {
-            threshold: 0.12,
-            rootMargin: '0px 0px -6% 0px',
-          }
-        );
-
-        revealEls.forEach((el) => io.observe(el));
-      }
-    }
-
-    // Animated counter angka fakta/statistik (contoh: data-count-to="120")
-    const counters = qsa('[data-count-to]');
-    if (counters.length && 'IntersectionObserver' in window) {
-      const animateCount = (el) => {
-        const target = parseFloat(el.dataset.countTo || '0');
-        const decimals = parseInt(el.dataset.decimals || '0', 10);
-        const suffix = el.dataset.suffix || '';
-        const prefix = el.dataset.prefix || '';
-        const duration = 1100;
-
-        if (prefersReducedMotion()) {
-          el.textContent = `${prefix}${target.toLocaleString('id-ID', {
-            minimumFractionDigits: decimals,
-            maximumFractionDigits: decimals,
-          })}${suffix}`;
-          return;
-        }
-
-        const start = performance.now();
-        const step = (now) => {
-          const t = clamp((now - start) / duration, 0, 1);
-          // Ease-out expo ala animasi angka iOS
-          const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-          const currentVal = target * eased;
-          el.textContent = `${prefix}${currentVal.toLocaleString('id-ID', {
-            minimumFractionDigits: decimals,
-            maximumFractionDigits: decimals,
-          })}${suffix}`;
-          if (t < 1) window.requestAnimationFrame(step);
-        };
-        window.requestAnimationFrame(step);
-      };
-
-      const countIo = new IntersectionObserver(
-        (entries, obs) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            animateCount(entry.target);
-            obs.unobserve(entry.target);
-          });
-        },
-        { threshold: 0.45 }
-      );
-      counters.forEach((c) => countIo.observe(c));
-    }
-  }
-
-  /* ==========================================================================
-   * 6. APPLE GLASS 3D TILT + SPECULAR GLINT + TACTILE PRESS PHYSICS
-   *    Berlaku pada kartu Tahukah Kamu, Jurnal, Aksi Nyata, Destinasi, Spotlight
-   * ========================================================================== */
-  function initAppleCardPhysics() {
-    const cards = qsa(
-      '[data-tilt], .fact-card, .journal-card, .aksi-card, .dest-card, .spotlight-thumb, .glass-card'
-    );
-    if (!cards.length) return;
-
-    const enableTilt = isFinePointer() && !prefersReducedMotion();
-
-    cards.forEach((card) => {
-      // Tactile spring press di desktop & mobile
-      card.addEventListener(
-        'pointerdown',
-        () => card.classList.add('is-pressed'),
-        { passive: true }
-      );
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => {
-        card.addEventListener(
-          ev,
-          () => card.classList.remove('is-pressed'),
-          { passive: true }
-        );
-      });
-
-      if (!enableTilt) return;
-
-      let rect = null;
-      let targetRx = 0;
-      let targetRy = 0;
-      let currentRx = 0;
-      let currentRy = 0;
-      let targetMx = 50;
-      let targetMy = 50;
-      let currentMx = 50;
-      let currentMy = 50;
-      let raf = null;
-
-      const maxDeg = parseFloat(card.dataset.tiltMax || String(CONFIG.tiltMaxDeg));
-
-      const render = () => {
-        currentRx = lerp(currentRx, targetRx, CONFIG.tiltLerp);
-        currentRy = lerp(currentRy, targetRy, CONFIG.tiltLerp);
-        currentMx = lerp(currentMx, targetMx, CONFIG.tiltLerp * 1.4);
-        currentMy = lerp(currentMy, targetMy, CONFIG.tiltLerp * 1.4);
-
-        card.style.setProperty('--rx', `${currentRx.toFixed(2)}deg`);
-        card.style.setProperty('--ry', `${currentRy.toFixed(2)}deg`);
-        card.style.setProperty('--mx', `${currentMx.toFixed(1)}%`);
-        card.style.setProperty('--my', `${currentMy.toFixed(1)}%`);
-
-        const settled =
-          Math.abs(targetRx - currentRx) < 0.04 &&
-          Math.abs(targetRy - currentRy) < 0.04 &&
-          Math.abs(targetMx - currentMx) < 0.15 &&
-          Math.abs(targetMy - currentMy) < 0.15;
-
-        if (!settled) {
-          raf = window.requestAnimationFrame(render);
-        } else {
-          raf = null;
-        }
-      };
-
-      const startLoop = () => {
-        if (!raf) raf = window.requestAnimationFrame(render);
-      };
-
-      card.addEventListener('pointerenter', () => {
-        rect = card.getBoundingClientRect();
-        card.classList.add('is-tilting');
-      });
-
-      card.addEventListener('pointermove', (e) => {
-        if (!rect) rect = card.getBoundingClientRect();
-        const px = clamp((e.clientX - rect.left) / Math.max(rect.width, 1), 0, 1);
-        const py = clamp((e.clientY - rect.top) / Math.max(rect.height, 1), 0, 1);
-
-        targetRy = (px - 0.5) * 2 * maxDeg;
-        targetRx = (0.5 - py) * 2 * maxDeg;
-        targetMx = px * 100;
-        targetMy = py * 100;
-        startLoop();
-      });
-
-      card.addEventListener('pointerleave', () => {
-        rect = null;
-        targetRx = 0;
-        targetRy = 0;
-        targetMx = 50;
-        targetMy = 50;
-        card.classList.remove('is-tilting');
-        startLoop();
-      });
-    });
-  }
-
-  /* ==========================================================================
-   * 7. TAHUKAH KAMU — Flip / Expand Kartu Halus + Swipe Carousel
-   * ========================================================================== */
-  function initTahukahKamu() {
-    // 7a. Kartu flip / accordion halus
-    const factCards = qsa('[data-fact-card], .fact-card');
-    factCards.forEach((card) => {
-      const toggleFlip = (e) => {
-        if (e && e.target.closest('a, [data-fact-ignore], button:not([data-fact-flip])')) {
-          return;
-        }
-        const willFlip = !card.classList.contains('is-flipped');
-        card.classList.toggle('is-flipped', willFlip);
-        card.setAttribute('aria-expanded', String(willFlip));
-
-        // Dukungan panel expand dengan transisi tinggi smooth
-        const detail = qs('[data-fact-detail], .fact-detail', card);
-        if (detail) {
-          detail.style.maxHeight = willFlip ? `${detail.scrollHeight}px` : '0px';
-        }
-      };
-
-      card.setAttribute('aria-expanded', String(card.classList.contains('is-flipped')));
-      card.addEventListener('click', toggleFlip);
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggleFlip(e);
-        }
-      });
-    });
-
-    // 7b. Track horizontal swipe/drag lembut (jika pakai carousel "Tahukah Kamu")
-    qsa('[data-fact-track], .facts-track').forEach((track) => {
-      const container = track.closest('[data-facts-section]') || track.parentElement;
-      const dotsWrap = container ? qs('[data-fact-dots], .facts-dots', container) : null;
-      const slides = Array.from(track.children);
-      if (slides.length <= 1) return;
-
-      let dots = [];
-      if (dotsWrap) {
-        dotsWrap.innerHTML = '';
-        dots = slides.map((_, idx) => {
-          const d = document.createElement('button');
-          d.type = 'button';
-          d.className = 'fact-dot';
-          d.setAttribute('aria-label', `Fakta ${idx + 1} dari ${slides.length}`);
-          d.addEventListener('click', () => {
-            const targetSlide = slides[idx];
-            track.scrollTo({
-              left: targetSlide.offsetLeft - track.offsetLeft,
-              behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-            });
-          });
-          dotsWrap.appendChild(d);
-          return d;
-        });
-      }
-
-      const updateActiveDot = () => {
-        const center = track.scrollLeft + track.clientWidth / 2;
-        let closestIdx = 0;
-        let minDiff = Infinity;
-        slides.forEach((s, idx) => {
-          const sCenter = s.offsetLeft - track.offsetLeft + s.offsetWidth / 2;
-          const diff = Math.abs(center - sCenter);
-          if (diff < minDiff) {
-            minDiff = diff;
-            closestIdx = idx;
-          }
-        });
-
-        slides.forEach((s, i) => s.classList.toggle('is-centered', i === closestIdx));
-        dots.forEach((d, i) => d.classList.toggle('is-active', i === closestIdx));
-      };
-
-      track.addEventListener('scroll', debounce(updateActiveDot, 40), { passive: true });
-      updateActiveDot();
-    });
-  }
-
-  /* ==========================================================================
-   * 8. MODAL / SHEET INFOGRAFIS & ARTIKEL (Apple Sheet Spring Transition)
-   * ========================================================================== */
-  function initGlassModals() {
-    const modal = qs('[data-modal], #jl-modal, .jl-modal');
-    if (!modal) return;
-
-    const modalTitle = qs('[data-modal-title]', modal);
-    const modalTag = qs('[data-modal-tag]', modal);
-    const modalBody = qs('[data-modal-body]', modal);
-    const modalImg = qs('[data-modal-img]', modal);
-    let lastTrigger = null;
-
-    const closeModal = () => {
-      modal.classList.remove('is-open');
-      modal.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('is-scroll-locked');
-      if (lastTrigger && typeof lastTrigger.focus === 'function') {
-        lastTrigger.focus();
-      }
-    };
-
-    const openModalFromTrigger = (trigger) => {
-      lastTrigger = trigger;
-      const d = trigger.dataset;
-      if (modalTitle && d.title) modalTitle.textContent = d.title;
-      if (modalTag) modalTag.textContent = d.tag || d.category || 'JejakLestari Bali';
-      if (modalBody && d.body) modalBody.textContent = d.body;
-      if (modalImg) {
-        if (d.img) {
-          modalImg.src = d.img;
-          modalImg.alt = d.title || 'Visual JejakLestari Bali';
-          modalImg.hidden = false;
-        } else {
-          modalImg.hidden = true;
-        }
-      }
-
-      modal.setAttribute('aria-hidden', 'false');
-      void modal.offsetWidth;
-      modal.classList.add('is-open');
-      document.body.classList.add('is-scroll-locked');
-    };
-
-    document.addEventListener('click', (e) => {
-      const opener = e.target.closest('[data-modal-open]');
-      if (opener) {
-        e.preventDefault();
-        openModalFromTrigger(opener);
-        return;
-      }
-      if (
-        e.target.closest('[data-modal-close]') ||
-        (e.target === modal && modal.classList.contains('is-open'))
-      ) {
-        closeModal();
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal.classList.contains('is-open')) {
-        closeModal();
-      }
-    });
-  }
-
-  /* ==========================================================================
-   * 9. SMOOTH ANCHOR SCROLL & TOMBOL BACK-TO-TOP (ala Love Bali kanan bawah)
-   * ========================================================================== */
-  function initSmoothAnchorsAndBackToTop() {
-    const header = qs('[data-header], .site-header, header');
-    const backBtn = qs('[data-back-to-top], .back-to-top');
-
-    document.addEventListener('click', (e) => {
-      const link = e.target.closest('a[href^="#"]');
-      if (!link) return;
-      const hash = link.getAttribute('href');
-      if (!hash || hash === '#') return;
-
-      const target = qs(hash);
-      if (!target) return;
-
-      e.preventDefault();
-      const offset = header ? header.offsetHeight + 16 : 0;
-      const top = Math.max(target.getBoundingClientRect().top + window.scrollY - offset, 0);
-
-      window.scrollTo({
-        top,
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      });
-    });
-
-    if (backBtn) {
-      onScrollFrame((y) => {
-        backBtn.classList.toggle('is-visible', y > CONFIG.backToTopThreshold);
-      });
-
-      backBtn.addEventListener('click', () => {
-        window.scrollTo({
-          top: 0,
-          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        });
-      });
-    }
-  }
-
-  /* ==========================================================================
-   * 10. HELPER & HOOK DATA OPSIONAL (aman walau data.js belum disambung)
-   * ========================================================================== */
-  function ensureChild(parent, tag, className) {
-    let el = qs(`.${className}`, parent);
-    if (!el) {
-      el = document.createElement(tag);
-      el.className = className;
-      parent.appendChild(el);
-    }
-    return el;
-  }
-
-  function hydrateOptionalData() {
-    // Jika data.js mengekspor window.JEJAK_DATA di tahap berikutnya,
-    // hook ini siap mengisi atau menyegarkan konten dinamis tanpa error.
-    if (window.JEJAK_DATA && typeof window.JEJAK_DATA.onReady === 'function') {
-      window.JEJAK_DATA.onReady();
-    }
-  }
-
-  /* ==========================================================================
-   * BOOTSTRAP
-   * ========================================================================== */
-  function boot() {
-    hydrateOptionalData();
-    bindMasterScrollEngine();
-    initHeaderAndTabs();
-    initHeroSlider();
-    initSpotlightShowcase();
-    initSegmentedFilters();
-    initScrollReveals();
-    initAppleCardPhysics();
-    initTahukahKamu();
-    initGlassModals();
-    initSmoothAnchorsAndBackToTop();
-    document.documentElement.classList.add('jl-ready');
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-
-  // Ekspor API ringan jika butuh re-init setelah render dinamis dari data.js
-  window.JejakLestariApp = {
-    refreshFilters: initSegmentedFilters,
-    refreshReveals: initScrollReveals,
-    refreshCards: initAppleCardPhysics,
-    refreshFacts: initTahukahKamu,
   };
-})();
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      const firstSlide = slides[0];
+      const step = firstSlide ? firstSlide.getBoundingClientRect().width + 16 : 300;
+      track.scrollBy({ left: -step, behavior: "smooth" });
+    }, { signal });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      const firstSlide = slides[0];
+      const step = firstSlide ? firstSlide.getBoundingClientRect().width + 16 : 300;
+      track.scrollBy({ left: step, behavior: "smooth" });
+    }, { signal });
+  }
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const target = slides[Number(dot.dataset.index)];
+      if (!target) return;
+      track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: "smooth" });
+    }, { signal });
+  });
+
+  track.addEventListener("scroll", updateState, { passive: true, signal });
+  window.addEventListener("resize", updateState, { signal });
+  requestAnimationFrame(updateState);
+}
+
+/* =========================================================
+   TRI HITA KARANA — 3D FLIP
+========================================================= */
+function renderHarmony() {
+  const container = document.getElementById("harmony-grid");
+  container.innerHTML = HARMONY_DATA.map((item) => `
+    <div class="flip-card" tabindex="0" role="button" aria-pressed="false" aria-label="Putar kartu ${escapeHTML(item.title)}">
+      <div class="flip-card__inner">
+        <div class="flip-card__face harmony-face-front">
+          <span class="harmony-num">${escapeHTML(item.num)}</span>
+          <h3>${escapeHTML(item.title)}</h3>
+          <p>${escapeHTML(item.summary)}</p>
+          <span class="flip-hint">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            <span>Klik untuk putar</span>
+          </span>
+        </div>
+
+        <div class="flip-card__face flip-card__back harmony-face-back">
+          <div>
+            <p class="harmony-face-back__label">${escapeHTML(item.backLabel)}</p>
+            <h4>${escapeHTML(item.backTitle)}</h4>
+            <ul>${item.tips.map((tip) => `<li>${escapeHTML(tip)}</li>`).join("")}</ul>
+          </div>
+          <span class="flip-back-hint">&larr; Klik untuk kembali</span>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  container.querySelectorAll(".flip-card").forEach((card) => {
+    const toggle = () => {
+      const flipped = card.classList.toggle("is-flipped");
+      card.setAttribute("aria-pressed", String(flipped));
+    };
+    card.addEventListener("click", toggle);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+}
+
+/* =========================================================
+   FOKUS WISATA BERETIKA
+========================================================= */
+function renderPillars() {
+  const container = document.getElementById("pillars-grid");
+  container.innerHTML = PILLARS_DATA.map((item) => `
+    <article class="pillar-card" tabindex="0" role="button" data-category="${escapeHTML(item.category)}">
+      <div class="pillar-card__icon" aria-hidden="true">${item.icon}</div>
+      <h3>${escapeHTML(item.title)}</h3>
+      <p>${escapeHTML(item.description)}</p>
+      <span class="pillar-card__link">Saring Jurnal &rarr;</span>
+    </article>
+  `).join("");
+
+  container.querySelectorAll(".pillar-card").forEach((card) => {
+    const activate = () => {
+      state.activeCategory = card.dataset.category;
+      renderFilters();
+      renderArticles(true);
+      document.getElementById("jurnal").scrollIntoView({ behavior: "smooth" });
+    };
+    card.addEventListener("click", activate);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate();
+      }
+    });
+  });
+}
+
+/* =========================================================
+   DESTINASI — HORIZONTAL CAROUSEL + 3D FLIP
+========================================================= */
+function downloadDestinationICS(dest) {
+  const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const y = nextWeek.getFullYear();
+  const m = pad2(nextWeek.getMonth() + 1);
+  const d = pad2(nextWeek.getDate());
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//JejakLestari Bali//Panduan//ID",
+    "BEGIN:VEVENT",
+    `UID:${dest.id}@jejaklestari-bali`,
+    `DTSTART:${y}${m}${d}T080000`,
+    `DTEND:${y}${m}${d}T103000`,
+    `SUMMARY:Kunjungan Lestari - ${dest.name}`,
+    `LOCATION:${dest.name}, ${dest.area}`,
+    `DESCRIPTION:${dest.description} | Panduan: ${dest.dressCode}`,
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `jejaklestari-${dest.id}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  showToast(`Jadwal ${dest.name} diunduh (.ics)`);
+}
+
+function renderDestinations() {
+  const track = document.getElementById("destinations-track");
+  track.innerHTML = DESTINATIONS_DATA.map((dest) => `
+    <div class="carousel-slide">
+      <div class="flip-card" data-dest-card="${escapeHTML(dest.id)}">
+        <div class="flip-card__inner">
+          <article class="flip-card__face dest-front">
+            <div class="card__media">
+              <img
+                src="${dest.image}"
+                data-fallback="${dest.fallbackArt}"
+                alt="${escapeHTML(dest.name)}"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+              <span class="card__tag">${escapeHTML(dest.tag)}</span>
+            </div>
+            <div class="card__body">
+              <div class="card__meta"><span>${escapeHTML(dest.area)}</span></div>
+              <h3 class="card__title">${escapeHTML(dest.name)}</h3>
+              <p class="card__desc">${escapeHTML(dest.description)}</p>
+              <div class="card__actions">
+                <button type="button" class="btn btn--primary btn--sm">Putar Info</button>
+                <a class="btn btn--outline btn--sm js-stop-flip" href="${dest.mapsUrl}" target="_blank" rel="noopener noreferrer">Maps</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="flip-card__face flip-card__back dest-back">
+            <div>
+              <div class="dest-back__top">
+                <div>
+                  <p class="dest-back__eyebrow">Panduan Lokasi</p>
+                  <h3 class="dest-back__title">${escapeHTML(dest.name)}</h3>
+                </div>
+                <button type="button" class="flip-close-btn" aria-label="Kembali ke foto ${escapeHTML(dest.name)}">&#8634;</button>
+              </div>
+              <ul class="dest-info-list">
+                <li><strong>Etika &amp; Pakaian</strong>${escapeHTML(dest.dressCode)}</li>
+                <li><strong>Waktu Ideal</strong>${escapeHTML(dest.bestTime)}</li>
+                <li><strong>Keunggulan</strong>${escapeHTML(dest.highlight)}</li>
+              </ul>
+              <p class="dest-credit">${escapeHTML(dest.credit)}</p>
+            </div>
+            <div class="card__actions">
+              <a class="btn btn--light btn--sm js-stop-flip" href="${dest.mapsUrl}" target="_blank" rel="noopener noreferrer">Buka Maps</a>
+              <button type="button" class="btn btn--ghost-light btn--sm js-save-ics js-stop-flip" data-id="${escapeHTML(dest.id)}">Simpan .ics</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  bindImageFallbacks(track);
+
+  track.querySelectorAll(".flip-card").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".js-stop-flip")) return;
+      card.classList.toggle("is-flipped");
+    });
+  });
+
+  track.querySelectorAll(".js-save-ics").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const dest = DESTINATIONS_DATA.find((d) => d.id === btn.dataset.id);
+      if (dest) downloadDestinationICS(dest);
+    });
+  });
+
+  setupCarousel({
+    key: "dest",
+    trackId: "destinations-track",
+    prevId: "dest-prev",
+    nextId: "dest-next",
+    dotsId: "dest-dots",
+    labelPrefix: "Destinasi"
+  });
+}
+
+/* =========================================================
+   ATLAS DAMPAK: RING SVG 2×2, DO'S & DON'TS SMOOTH, DEK FAKTA
+========================================================= */
+function renderInfographicRings() {
+  const container = document.getElementById("infographic-rings");
+  const radius = 48;
+  const circumference = 2 * Math.PI * radius;
+
+  container.innerHTML = INFOGRAPHIC_RINGS.map((item) => `
+    <article class="ring-card">
+      <div class="ring-svg-wrap">
+        <svg class="ring-svg" viewBox="0 0 116 116" aria-hidden="true">
+          <circle class="ring-bg" cx="58" cy="58" r="${radius}" />
+          <circle
+            class="ring-fg"
+            cx="58"
+            cy="58"
+            r="${radius}"
+            stroke="${item.color}"
+            stroke-dasharray="${circumference.toFixed(2)}"
+            stroke-dashoffset="${circumference.toFixed(2)}"
+            data-target-offset="${(circumference * (1 - item.progress / 100)).toFixed(2)}"
+          />
+        </svg>
+        <div class="ring-center">
+          <strong>${escapeHTML(item.main)}</strong>
+          <span>${escapeHTML(item.unit)}</span>
+        </div>
+      </div>
+      <h3>${escapeHTML(item.title)}</h3>
+      <p>${escapeHTML(item.desc)}</p>
+    </article>
+  `).join("");
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        container.querySelectorAll(".ring-fg").forEach((circle, idx) => {
+          setTimeout(() => {
+            circle.style.strokeDashoffset = circle.dataset.targetOffset;
+          }, idx * 110);
+        });
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.2 }
+  );
+
+  observer.observe(container);
+}
+
+function renderDosDonts() {
+  const tabsWrap = document.getElementById("dd-tabs");
+  const indicator = document.getElementById("dd-tab-indicator");
+  const stage = document.querySelector(".dd-stage");
+  const contentWrap = document.getElementById("dd-content");
+  const keys = Object.keys(DOS_DONTS_DATA);
+
+  keys.forEach((k) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `dd-tab ${state.activeTabDD === k ? "is-active" : ""}`;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(state.activeTabDD === k));
+    btn.dataset.ddKey = k;
+    btn.textContent = k;
+    tabsWrap.appendChild(btn);
+  });
+
+  const tabs = Array.from(tabsWrap.querySelectorAll(".dd-tab"));
+
+  const buildHTML = (key) => {
+    const data = DOS_DONTS_DATA[key];
+    return `
+      <div class="dd-box dd-box--do">
+        <h4 class="dd-box__title"><span>&#10003;</span> Dianjurkan (Do's)</h4>
+        <ul>${data.dos.map((d) => `<li><span class="dd-marker">&#10003;</span><span>${escapeHTML(d)}</span></li>`).join("")}</ul>
+      </div>
+      <div class="dd-box dd-box--dont">
+        <h4 class="dd-box__title"><span>&times;</span> Hindari (Don'ts)</h4>
+        <ul>${data.donts.map((d) => `<li><span class="dd-marker">&times;</span><span>${escapeHTML(d)}</span></li>`).join("")}</ul>
+      </div>
+    `;
+  };
+
+  const syncTabIndicator = (immediate = false) => {
+    const active = tabs.find((b) => b.dataset.ddKey === state.activeTabDD);
+    if (active) moveIndicator(indicator, active, immediate);
+  };
+
+  const switchTab = (nextKey) => {
+    if (nextKey === state.activeTabDD || state.ddAnimating) return;
+    state.ddAnimating = true;
+    state.activeTabDD = nextKey;
+
+    tabs.forEach((b) => {
+      const isActive = b.dataset.ddKey === nextKey;
+      b.classList.toggle("is-active", isActive);
+      b.setAttribute("aria-selected", String(isActive));
+    });
+    syncTabIndicator(false);
+
+    const startHeight = contentWrap.offsetHeight;
+    stage.style.height = `${startHeight}px`;
+    contentWrap.classList.add("is-leaving");
+
+    setTimeout(() => {
+      contentWrap.innerHTML = buildHTML(nextKey);
+      const nextHeight = contentWrap.scrollHeight;
+      requestAnimationFrame(() => {
+        stage.style.height = `${nextHeight}px`;
+        contentWrap.classList.remove("is-leaving");
+      });
+      setTimeout(() => {
+        stage.style.height = "";
+        state.ddAnimating = false;
+      }, 420);
+    }, 200);
+  };
+
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.ddKey));
+  });
+
+  contentWrap.innerHTML = buildHTML(state.activeTabDD);
+  requestAnimationFrame(() => syncTabIndicator(true));
+  window.addEventListener("resize", () => syncTabIndicator(true));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => syncTabIndicator(true));
+  }
+}
+
+function initFactDeck() {
+  const stage = document.getElementById("fact-deck-stage");
+  const cardEl = document.getElementById("fact-card");
+  const counterEl = document.getElementById("fact-counter");
+  const dotsWrap = document.getElementById("fact-dots");
+  const prevBtn = document.getElementById("fact-prev-btn");
+  const nextBtn = document.getElementById("fact-next-btn");
+  const shuffleBtn = document.getElementById("fact-shuffle-btn");
+
+  dotsWrap.innerHTML = FACTS_DATA.map((_, i) => `
+    <button type="button" class="carousel-dot ${i === 0 ? "is-active" : ""}" aria-label="Fakta ${i + 1}" data-fact-idx="${i}"></button>
+  `).join("");
+  const dots = dotsWrap.querySelectorAll(".carousel-dot");
+
+  function fillFact(idx) {
+    const f = FACTS_DATA[idx];
+    cardEl.innerHTML = `
+      <span class="fact-label">${escapeHTML(f.label)}</span>
+      <h4>${escapeHTML(f.title)}</h4>
+      <p>${escapeHTML(f.text)}</p>
+    `;
+    counterEl.textContent = `${pad2(idx + 1)} / ${pad2(FACTS_DATA.length)}`;
+    dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
+  }
+
+  function transitionFact(nextIdx, direction = "next") {
+    if (state.factAnimating || nextIdx === state.factIndex) return;
+    state.factAnimating = true;
+
+    const exitClass = `is-exit-${direction}`;
+    const enterClass = `is-enter-${direction}`;
+
+    cardEl.classList.add(exitClass);
+
+    setTimeout(() => {
+      state.factIndex = (nextIdx + FACTS_DATA.length) % FACTS_DATA.length;
+      cardEl.style.transition = "none";
+      cardEl.classList.remove(exitClass);
+      cardEl.classList.add(enterClass);
+      fillFact(state.factIndex);
+
+      void cardEl.offsetWidth;
+      cardEl.style.transition = "";
+      cardEl.classList.remove(enterClass);
+
+      setTimeout(() => {
+        state.factAnimating = false;
+      }, 380);
+    }, 220);
+  }
+
+  prevBtn.addEventListener("click", () => {
+    transitionFact(state.factIndex - 1, "prev");
+  });
+
+  nextBtn.addEventListener("click", () => {
+    transitionFact(state.factIndex + 1, "next");
+  });
+
+  shuffleBtn.addEventListener("click", () => {
+    let next = state.factIndex;
+    while (next === state.factIndex && FACTS_DATA.length > 1) {
+      next = Math.floor(Math.random() * FACTS_DATA.length);
+    }
+    transitionFact(next, "shuffle");
+  });
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const target = Number(dot.dataset.factIdx);
+      transitionFact(target, target > state.factIndex ? "next" : "prev");
+    });
+  });
+
+  /* Dukungan swipe jari/pointer */
+  let pointerStartX = null;
+  stage.addEventListener("pointerdown", (e) => {
+    pointerStartX = e.clientX;
+  });
+
+  stage.addEventListener("pointerup", (e) => {
+    if (pointerStartX === null) return;
+    const dx = e.clientX - pointerStartX;
+    pointerStartX = null;
+    if (Math.abs(dx) < 42) return;
+    if (dx < 0) transitionFact(state.factIndex + 1, "next");
+    else transitionFact(state.factIndex - 1, "prev");
+  });
+
+  stage.addEventListener("pointercancel", () => {
+    pointerStartX = null;
+  });
+
+  fillFact(0);
+}
+
+/* =========================================================
+   TIMELINE (GRID-ROWS SMOOTH ACCORDION)
+========================================================= */
+function renderTimeline() {
+  const container = document.getElementById("timeline-list");
+  container.innerHTML = TIMELINE_DATA.map((item, idx) => `
+    <article class="timeline-item ${idx === 0 ? "is-active" : ""}" tabindex="0" role="button" aria-expanded="${idx === 0}">
+      <div class="timeline-item__dot" aria-hidden="true">${escapeHTML(item.step)}</div>
+      <p class="timeline-item__phase">${escapeHTML(item.phase)}</p>
+      <h3>${escapeHTML(item.title)}</h3>
+      <p>${escapeHTML(item.description)}</p>
+      <div class="timeline-item__extra-wrap">
+        <div class="timeline-item__extra-inner">
+          <div class="timeline-item__extra">${escapeHTML(item.extra)}</div>
+        </div>
+      </div>
+    </article>
+  `).join("");
+
+  const items = container.querySelectorAll(".timeline-item");
+  items.forEach((el) => {
+    const toggle = () => {
+      const willOpen = !el.classList.contains("is-active");
+      items.forEach((other) => {
+        other.classList.remove("is-active");
+        other.setAttribute("aria-expanded", "false");
+      });
+      if (willOpen) {
+        el.classList.add("is-active");
+        el.setAttribute("aria-expanded", "true");
+      }
+    };
+    el.addEventListener("click", toggle);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+}
+
+/* =========================================================
+   JURNAL & AKSI NYATA (FILTER + HORIZONTAL CAROUSEL)
+========================================================= */
+function renderFilters() {
+  const container = document.getElementById("category-filters");
+  container.innerHTML = CATEGORIES.map((cat) => `
+    <button
+      type="button"
+      class="filter-tab ${state.activeCategory === cat ? "is-active" : ""}"
+      role="tab"
+      aria-selected="${state.activeCategory === cat}"
+      data-category="${escapeHTML(cat)}"
+    >${escapeHTML(cat)}</button>
+  `).join("");
+
+  container.querySelectorAll(".filter-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      if (tab.dataset.category === state.activeCategory) return;
+      state.activeCategory = tab.dataset.category;
+      renderFilters();
+      renderArticles(true);
+    });
+  });
+}
+
+function renderArticles(resetScroll = false) {
+  const track = document.getElementById("articles-track");
+  const list = state.activeCategory === "Semua"
+    ? ARTICLES_DATA
+    : ARTICLES_DATA.filter((a) => a.category === state.activeCategory);
+
+  track.style.opacity = "0";
+  track.style.transform = "translateY(6px)";
+
+  const populate = () => {
+    track.innerHTML = list.map((article) => `
+      <div class="carousel-slide">
+        <article class="card">
+          <div class="card__media">
+            <img
+              src="${article.image}"
+              data-fallback="${article.fallbackArt}"
+              alt="${escapeHTML(article.title)}"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            />
+            <span class="card__tag">${escapeHTML(article.tag)}</span>
+          </div>
+          <div class="card__body">
+            <div class="card__meta">
+              <span>${escapeHTML(article.category)}</span>
+              <span>&middot;</span>
+              <span>${escapeHTML(article.readTime)}</span>
+            </div>
+            <h3 class="card__title">${escapeHTML(article.title)}</h3>
+            <p class="card__desc card__excerpt">${escapeHTML(article.excerpt)}</p>
+            <div class="card__actions">
+              <button type="button" class="btn btn--outline btn--sm js-read-article" data-id="${escapeHTML(article.id)}">
+                Baca Artikel &rarr;
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    `).join("");
+
+    bindImageFallbacks(track);
+    track.querySelectorAll(".js-read-article").forEach((btn) => {
+      btn.addEventListener("click", () => openArticleModal(btn.dataset.id));
+    });
+
+    if (resetScroll) track.scrollLeft = 0;
+
+    setupCarousel({
+      key: "articles",
+      trackId: "articles-track",
+      prevId: "articles-prev",
+      nextId: "articles-next",
+      dotsId: "articles-dots",
+      labelPrefix: "Artikel"
+    });
+
+    requestAnimationFrame(() => {
+      track.style.transition = "opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)";
+      track.style.opacity = "1";
+      track.style.transform = "translateY(0)";
+    });
+  };
+
+  if (resetScroll) setTimeout(populate, 140);
+  else populate();
+}
+
+/* =========================================================
+   MODAL BACA ARTIKEL
+========================================================= */
+function openArticleModal(articleId) {
+  const index = ARTICLES_DATA.findIndex((a) => a.id === articleId);
+  if (index === -1) return;
+
+  const article = ARTICLES_DATA[index];
+  state.currentArticleId = article.id;
+
+  const modal = document.getElementById("article-modal");
+  const modalImg = document.getElementById("modal-art");
+  modalImg.dataset.fallbackApplied = "0";
+  modalImg.dataset.fallback = article.fallbackArt;
+  modalImg.src = article.image;
+  modalImg.alt = article.title;
+  bindImageFallbacks(modal);
+
+  document.getElementById("modal-credit").textContent = article.credit;
+  document.getElementById("modal-meta").textContent = `${article.category} · ${article.readTime}`;
+  document.getElementById("modal-title").textContent = article.title;
+  document.getElementById("modal-source").textContent = `Referensi: ${article.source}`;
+  document.getElementById("modal-body").innerHTML = article.bodyHtml;
+
+  const prevBtn = document.getElementById("modal-prev-btn");
+  const nextBtn = document.getElementById("modal-next-btn");
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === ARTICLES_DATA.length - 1;
+  prevBtn.dataset.target = index > 0 ? ARTICLES_DATA[index - 1].id : "";
+  nextBtn.dataset.target = index < ARTICLES_DATA.length - 1 ? ARTICLES_DATA[index + 1].id : "";
+
+  modal.hidden = false;
+  document.body.classList.add("modal-open");
+  requestAnimationFrame(() => modal.classList.add("is-open"));
+  modal.querySelector(".modal__panel").scrollTop = 0;
+}
+
+function closeArticleModal() {
+  const modal = document.getElementById("article-modal");
+  if (modal.hidden) return;
+  modal.classList.remove("is-open");
+  document.body.classList.remove("modal-open");
+  setTimeout(() => {
+    if (!modal.classList.contains("is-open")) {
+      modal.hidden = true;
+      state.currentArticleId = null;
+    }
+  }, 300);
+}
+
+function initModal() {
+  document.getElementById("modal-close-btn").addEventListener("click", closeArticleModal);
+  document.getElementById("modal-backdrop").addEventListener("click", closeArticleModal);
+
+  document.getElementById("modal-copy-btn").addEventListener("click", () => {
+    const article = ARTICLES_DATA.find((a) => a.id === state.currentArticleId);
+    if (!article) return;
+    copyText(
+      `${article.title}\n${article.excerpt}\n(${article.source} — JejakLestari Bali)`,
+      "Ringkasan artikel disalin"
+    );
+  });
+
+  document.getElementById("modal-prev-btn").addEventListener("click", (e) => {
+    if (e.currentTarget.dataset.target) openArticleModal(e.currentTarget.dataset.target);
+  });
+
+  document.getElementById("modal-next-btn").addEventListener("click", (e) => {
+    if (e.currentTarget.dataset.target) openArticleModal(e.currentTarget.dataset.target);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeArticleModal();
+  });
+}
+
+/* =========================================================
+   KONTAK RESMI & DIREKTORI (HORIZONTAL CAROUSEL)
+========================================================= */
+function renderContacts() {
+  const track = document.getElementById("contacts-track");
+  track.innerHTML = CONTACTS_DATA.map((item) => `
+    <div class="carousel-slide">
+      <article class="card contact-card">
+        <div class="contact-card__head">
+          <div class="contact-card__icon" aria-hidden="true">${item.icon}</div>
+          <span class="contact-card__type">${escapeHTML(item.type)}</span>
+        </div>
+        <h3 class="card__title">${escapeHTML(item.title)}</h3>
+        <p class="card__desc">${escapeHTML(item.description)}</p>
+        <div class="contact-card__value">${escapeHTML(item.value)}</div>
+        <div class="card__actions">
+          <button
+            type="button"
+            class="btn btn--primary btn--sm js-copy-contact"
+            data-label="${escapeHTML(item.copyLabel)}"
+            data-value="${escapeHTML(item.value)}"
+          >${escapeHTML(item.copyLabel)}</button>
+          <a class="btn btn--outline btn--sm" href="${item.linkUrl}" target="_blank" rel="noopener noreferrer">
+            ${escapeHTML(item.linkLabel)}
+          </a>
+        </div>
+      </article>
+    </div>
+  `).join("");
+
+  track.querySelectorAll(".js-copy-contact").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      copyText(btn.dataset.value, `Disalin: ${btn.dataset.value}`);
+      btn.textContent = "Disalin";
+      btn.classList.add("is-copied");
+      setTimeout(() => {
+        btn.textContent = btn.dataset.label;
+        btn.classList.remove("is-copied");
+      }, 1500);
+    });
+  });
+
+  setupCarousel({
+    key: "contacts",
+    trackId: "contacts-track",
+    prevId: "contacts-prev",
+    nextId: "contacts-next",
+    dotsId: "contacts-dots",
+    labelPrefix: "Kontak"
+  });
+}
+
+/* =========================================================
+   SCROLL PROGRESS, TIMELINE FILL, REVEAL & SLIDING NAV
+========================================================= */
+function initScrollEffects() {
+  const topBar = document.getElementById("scroll-progress-bar");
+  const timelineWrap = document.querySelector(".timeline");
+  const timelineFill = document.getElementById("timeline-progress");
+
+  let ticking = false;
+  const updateProgress = () => {
+    const scrollTop = window.scrollY;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    if (topBar) {
+      topBar.style.transform = `scaleX(${Math.min(Math.max(scrollTop / maxScroll, 0), 1)})`;
+    }
+    if (timelineWrap && timelineFill) {
+      const rect = timelineWrap.getBoundingClientRect();
+      const raw = (window.innerHeight * 0.72 - rect.top) / Math.max(rect.height, 1);
+      timelineFill.style.transform = `scaleY(${Math.min(Math.max(raw, 0), 1)})`;
+    }
+    ticking = false;
+  };
+
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateProgress);
+    }
+  }, { passive: true });
+  updateProgress();
+
+  /* Reveal halus */
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1 }
+  );
+  document.querySelectorAll(".reveal, .reveal-stagger").forEach((el) => revealObserver.observe(el));
+
+  /* Navigasi bawah dengan sliding capsule indicator */
+  const navItems = Array.from(document.querySelectorAll(".floating-nav__item"));
+  const navIndicator = document.getElementById("nav-indicator");
+  const watchedIds = ["filosofi", "destinasi", "infografis", "jurnal", "kontak"];
+
+  const setActiveNav = (id, immediate = false) => {
+    let activeEl = null;
+    navItems.forEach((link) => {
+      const match = link.dataset.section === id;
+      link.classList.toggle("is-active", match);
+      if (match) activeEl = link;
+    });
+    if (activeEl) moveIndicator(navIndicator, activeEl, immediate);
+  };
+
+  requestAnimationFrame(() => setActiveNav("filosofi", true));
+  window.addEventListener("resize", () => {
+    const current = navItems.find((l) => l.classList.contains("is-active"));
+    if (current) moveIndicator(navIndicator, current, true);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      const current = navItems.find((l) => l.classList.contains("is-active"));
+      if (current) moveIndicator(navIndicator, current, true);
+    });
+  }
+
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveNav(entry.target.id, false);
+        }
+      });
+    },
+    { rootMargin: "-35% 0px -50% 0px" }
+  );
+
+  watchedIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) sectionObserver.observe(el);
+  });
+}
+
+/* =========================================================
+   MULAI
+========================================================= */
+document.addEventListener("DOMContentLoaded", () => {
+  initHeroSlideshow();
+  renderHarmony();
+  renderPillars();
+  renderDestinations();
+  renderInfographicRings();
+  renderDosDonts();
+  initFactDeck();
+  renderTimeline();
+  renderFilters();
+  renderArticles(false);
+  initModal();
+  renderContacts();
+  initScrollEffects();
+});
