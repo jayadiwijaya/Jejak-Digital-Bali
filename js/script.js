@@ -1,28 +1,32 @@
 /* =========================================================
-   JEJAKLESTARI BALI — INTERAKSI INFOGRAFIS PURE FRONTEND
-   Tanpa form, tanpa input teks, dan tanpa penyimpanan server.
+   JEJAKLESTARI BALI — INTERAKSI EDITORIAL SMOOTH (60FPS)
+   Tanpa form, tanpa input user, tanpa backsound.
 ========================================================= */
 
 const state = {
   activeCategory: "Semua",
   activeTabDD: Object.keys(DOS_DONTS_DATA)[0],
   factIndex: 0,
+  factAnimating: false,
   slideIndex: 0,
   slidePaused: false,
   slideTimer: null,
   currentArticleId: null,
-  audioCtx: null,
-  audioGain: null,
-  isPlaying: false
+  ddAnimating: false,
+  carousels: {}
 };
 
 /* =========================================================
-   UTILITAS UMUM
+   UTILITAS
 ========================================================= */
 function escapeHTML(text) {
   const div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
+}
+
+function pad2(num) {
+  return String(num).padStart(2, "0");
 }
 
 let toastTimer = null;
@@ -35,7 +39,7 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
 }
 
-async function copyText(text, successMessage = "Berhasil disalin!") {
+async function copyText(text, successMessage = "Berhasil disalin") {
   try {
     await navigator.clipboard.writeText(text);
     showToast(successMessage);
@@ -64,60 +68,28 @@ function bindImageFallbacks(root = document) {
   });
 }
 
-function initRippleEffect() {
-  document.addEventListener("click", (e) => {
-    const target = e.target.closest(".ripple-target");
-    if (!target) return;
-    const rect = target.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height);
-    const circle = document.createElement("span");
-    circle.className = "ripple-circle";
-    circle.style.width = `${size}px`;
-    circle.style.height = `${size}px`;
-    circle.style.left = `${e.clientX - rect.left - size / 2}px`;
-    circle.style.top = `${e.clientY - rect.top - size / 2}px`;
-    target.appendChild(circle);
-    circle.addEventListener("animationend", () => circle.remove());
-  });
-}
-
-function bindTiltCards(root = document) {
-  if (!window.matchMedia("(pointer: fine)").matches) return;
-  root.querySelectorAll(".tilt-card").forEach((card) => {
-    if (card.dataset.tiltBound === "1") return;
-    card.dataset.tiltBound = "1";
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      const y = (e.clientY - rect.top) / rect.height;
-      const rotateY = (x - 0.5) * 8;
-      const rotateX = (0.5 - y) * 8;
-      card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
-    });
-    card.addEventListener("mouseleave", () => {
-      card.style.transform = "";
-    });
-  });
-}
-
-function animateCounter(el, targetValue, duration = 850) {
-  if (!el) return;
-  const startTime = performance.now();
-  const step = (now) => {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    el.textContent = Math.round(eased * targetValue);
-    if (progress < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+/* =========================================================
+   SLIDING INDICATOR HELPER (UNTUK TAB & FLOATING NAV)
+========================================================= */
+function moveIndicator(indicator, targetEl, immediate = false) {
+  if (!indicator || !targetEl) return;
+  if (immediate) indicator.style.transition = "none";
+  indicator.style.width = `${targetEl.offsetWidth}px`;
+  indicator.style.height = `${targetEl.offsetHeight}px`;
+  indicator.style.transform = `translate3d(${targetEl.offsetLeft}px, ${targetEl.offsetTop}px, 0)`;
+  if (immediate) {
+    void indicator.offsetWidth;
+    indicator.style.transition = "";
+  }
 }
 
 /* =========================================================
-   HERO SLIDESHOW OTOMATIS + KONTROL
+   HERO SLIDESHOW
 ========================================================= */
 function initHeroSlideshow() {
   const wrap = document.getElementById("hero-slideshow");
   const locationEl = document.getElementById("slideshow-location");
+  const indexEl = document.getElementById("slideshow-index");
   const dotsWrap = document.getElementById("slideshow-dots");
   const progressBar = document.getElementById("slideshow-progress");
   const prevBtn = document.getElementById("slide-prev-btn");
@@ -156,33 +128,46 @@ function initHeroSlideshow() {
     }
   }
 
-  function showSlide(nextIdx) {
+  function showSlide(nextIdx, animateCaption = true) {
     state.slideIndex = (nextIdx + HERO_SLIDES.length) % HERO_SLIDES.length;
     slideImgs.forEach((img, i) => img.classList.toggle("is-active", i === state.slideIndex));
     dots.forEach((dot, i) => dot.classList.toggle("is-active", i === state.slideIndex));
-    locationEl.textContent = HERO_SLIDES[state.slideIndex].label;
+    indexEl.textContent = `${pad2(state.slideIndex + 1)} / ${pad2(HERO_SLIDES.length)}`;
+
+    const nextLabel = HERO_SLIDES[state.slideIndex].label;
+    if (!animateCaption) {
+      locationEl.textContent = nextLabel;
+    } else {
+      locationEl.classList.add("is-changing");
+      setTimeout(() => {
+        locationEl.textContent = nextLabel;
+        locationEl.classList.remove("is-changing");
+      }, 220);
+    }
     restartProgress();
   }
 
   function scheduleAuto() {
     clearInterval(state.slideTimer);
     if (state.slidePaused || reduceMotion) return;
-    state.slideTimer = setInterval(() => showSlide(state.slideIndex + 1), 5200);
+    state.slideTimer = setInterval(() => showSlide(state.slideIndex + 1, true), 5600);
   }
 
   prevBtn.addEventListener("click", () => {
-    showSlide(state.slideIndex - 1);
+    showSlide(state.slideIndex - 1, true);
     scheduleAuto();
   });
 
   nextBtn.addEventListener("click", () => {
-    showSlide(state.slideIndex + 1);
+    showSlide(state.slideIndex + 1, true);
     scheduleAuto();
   });
 
   dots.forEach((dot) => {
     dot.addEventListener("click", () => {
-      showSlide(Number(dot.dataset.slideIdx));
+      const target = Number(dot.dataset.slideIdx);
+      if (target === state.slideIndex) return;
+      showSlide(target, true);
       scheduleAuto();
     });
   });
@@ -201,18 +186,21 @@ function initHeroSlideshow() {
     }
   });
 
-  animateCounter(document.getElementById("stat-articles"), ARTICLES_DATA.length, 800);
-  animateCounter(document.getElementById("stat-destinations"), DESTINATIONS_DATA.length, 900);
-  animateCounter(document.getElementById("stat-facts"), FACTS_DATA.length, 750);
-
-  showSlide(0);
+  showSlide(0, false);
   scheduleAuto();
 }
 
 /* =========================================================
-   HORIZONTAL SCROLL CAROUSEL HELPER
+   REUSABLE CAROUSEL DENGAN CLEANUP (AMAN SAAT RE-FILTER)
 ========================================================= */
-function initCarousel({ trackId, prevId, nextId, dotsId, labelPrefix }) {
+function setupCarousel({ key, trackId, prevId, nextId, dotsId, labelPrefix }) {
+  if (state.carousels[key]) {
+    state.carousels[key].abort();
+  }
+  const controller = new AbortController();
+  state.carousels[key] = controller;
+  const { signal } = controller;
+
   const track = document.getElementById(trackId);
   const prevBtn = document.getElementById(prevId);
   const nextBtn = document.getElementById(nextId);
@@ -220,20 +208,27 @@ function initCarousel({ trackId, prevId, nextId, dotsId, labelPrefix }) {
   if (!track) return;
 
   const slides = Array.from(track.children);
-  if (slides.length === 0) return;
+  track.classList.toggle("is-single", slides.length === 1);
 
   if (dotsWrap) {
-    dotsWrap.innerHTML = slides.map((_, i) => `
-      <button type="button" class="carousel-dot ${i === 0 ? "is-active" : ""}" aria-label="${escapeHTML(labelPrefix)} ${i + 1}" data-index="${i}"></button>
-    `).join("");
+    dotsWrap.innerHTML = slides.length > 1
+      ? slides.map((_, i) => `
+          <button
+            type="button"
+            class="carousel-dot ${i === 0 ? "is-active" : ""}"
+            aria-label="${escapeHTML(labelPrefix)} ${i + 1}"
+            data-index="${i}"
+          ></button>
+        `).join("")
+      : "";
   }
 
   const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll(".carousel-dot")) : [];
 
   const updateState = () => {
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    if (prevBtn) prevBtn.disabled = track.scrollLeft <= 4;
-    if (nextBtn) nextBtn.disabled = track.scrollLeft >= maxScroll - 4;
+    const maxScroll = Math.max(track.scrollWidth - track.clientWidth, 0);
+    if (prevBtn) prevBtn.disabled = slides.length <= 1 || track.scrollLeft <= 4;
+    if (nextBtn) nextBtn.disabled = slides.length <= 1 || track.scrollLeft >= maxScroll - 4;
 
     if (dots.length > 0) {
       const origin = track.scrollLeft + track.offsetLeft;
@@ -246,37 +241,40 @@ function initCarousel({ trackId, prevId, nextId, dotsId, labelPrefix }) {
           activeIdx = i;
         }
       });
-      if (track.scrollLeft >= maxScroll - 6) activeIdx = slides.length - 1;
+      if (maxScroll > 0 && track.scrollLeft >= maxScroll - 6) {
+        activeIdx = slides.length - 1;
+      }
       dots.forEach((d, i) => d.classList.toggle("is-active", i === activeIdx));
     }
   };
 
   if (prevBtn) {
     prevBtn.addEventListener("click", () => {
-      const step = Math.max(track.clientWidth * 0.8, 260);
+      const firstSlide = slides[0];
+      const step = firstSlide ? firstSlide.getBoundingClientRect().width + 16 : 300;
       track.scrollBy({ left: -step, behavior: "smooth" });
-    });
+    }, { signal });
   }
 
   if (nextBtn) {
     nextBtn.addEventListener("click", () => {
-      const step = Math.max(track.clientWidth * 0.8, 260);
+      const firstSlide = slides[0];
+      const step = firstSlide ? firstSlide.getBoundingClientRect().width + 16 : 300;
       track.scrollBy({ left: step, behavior: "smooth" });
-    });
+    }, { signal });
   }
 
   dots.forEach((dot) => {
     dot.addEventListener("click", () => {
-      const idx = Number(dot.dataset.index);
-      const target = slides[idx];
+      const target = slides[Number(dot.dataset.index)];
       if (!target) return;
       track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: "smooth" });
-    });
+    }, { signal });
   });
 
-  track.addEventListener("scroll", updateState, { passive: true });
-  window.addEventListener("resize", updateState);
-  updateState();
+  track.addEventListener("scroll", updateState, { passive: true, signal });
+  window.addEventListener("resize", updateState, { signal });
+  requestAnimationFrame(updateState);
 }
 
 /* =========================================================
@@ -292,7 +290,7 @@ function renderHarmony() {
           <h3>${escapeHTML(item.title)}</h3>
           <p>${escapeHTML(item.summary)}</p>
           <span class="flip-hint">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 1 1-2.64-6.36" />
               <path d="M21 3v6h-6" />
             </svg>
@@ -306,7 +304,7 @@ function renderHarmony() {
             <h4>${escapeHTML(item.backTitle)}</h4>
             <ul>${item.tips.map((tip) => `<li>${escapeHTML(tip)}</li>`).join("")}</ul>
           </div>
-          <span class="flip-back-hint">&#8634; Klik untuk kembali</span>
+          <span class="flip-back-hint">&larr; Klik untuk kembali</span>
         </div>
       </div>
     </div>
@@ -328,32 +326,25 @@ function renderHarmony() {
 }
 
 /* =========================================================
-   PILAR WISATA — TILT + SPIN ICON
+   FOKUS WISATA BERETIKA
 ========================================================= */
 function renderPillars() {
   const container = document.getElementById("pillars-grid");
   container.innerHTML = PILLARS_DATA.map((item) => `
-    <article class="pillar-card tilt-card ripple-target" tabindex="0" role="button" data-category="${escapeHTML(item.category)}">
+    <article class="pillar-card" tabindex="0" role="button" data-category="${escapeHTML(item.category)}">
       <div class="pillar-card__icon" aria-hidden="true">${item.icon}</div>
       <h3>${escapeHTML(item.title)}</h3>
       <p>${escapeHTML(item.description)}</p>
-      <span class="pillar-card__link">Saring Artikel &rarr;</span>
+      <span class="pillar-card__link">Saring Jurnal &rarr;</span>
     </article>
   `).join("");
 
-  bindTiltCards(container);
-
   container.querySelectorAll(".pillar-card").forEach((card) => {
     const activate = () => {
-      card.classList.remove("is-spinning");
-      void card.offsetWidth;
-      card.classList.add("is-spinning");
       state.activeCategory = card.dataset.category;
       renderFilters();
-      renderArticles();
-      setTimeout(() => {
-        document.getElementById("jurnal").scrollIntoView({ behavior: "smooth" });
-      }, 240);
+      renderArticles(true);
+      document.getElementById("jurnal").scrollIntoView({ behavior: "smooth" });
     };
     card.addEventListener("click", activate);
     card.addEventListener("keydown", (e) => {
@@ -369,11 +360,10 @@ function renderPillars() {
    DESTINASI — HORIZONTAL CAROUSEL + 3D FLIP
 ========================================================= */
 function downloadDestinationICS(dest) {
-  const now = new Date();
-  const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  const yyyy = nextWeek.getFullYear();
-  const mm = String(nextWeek.getMonth() + 1).padStart(2, "0");
-  const dd = String(nextWeek.getDate()).padStart(2, "0");
+  const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const y = nextWeek.getFullYear();
+  const m = pad2(nextWeek.getMonth() + 1);
+  const d = pad2(nextWeek.getDate());
 
   const ics = [
     "BEGIN:VCALENDAR",
@@ -381,8 +371,8 @@ function downloadDestinationICS(dest) {
     "PRODID:-//JejakLestari Bali//Panduan//ID",
     "BEGIN:VEVENT",
     `UID:${dest.id}@jejaklestari-bali`,
-    `DTSTART:${yyyy}${mm}${dd}T080000`,
-    `DTEND:${yyyy}${mm}${dd}T103000`,
+    `DTSTART:${y}${m}${d}T080000`,
+    `DTEND:${y}${m}${d}T103000`,
     `SUMMARY:Kunjungan Lestari - ${dest.name}`,
     `LOCATION:${dest.name}, ${dest.area}`,
     `DESCRIPTION:${dest.description} | Panduan: ${dest.dressCode}`,
@@ -417,19 +407,15 @@ function renderDestinations() {
                 loading="lazy"
                 referrerpolicy="no-referrer"
               />
-              <span class="card__badge">${escapeHTML(dest.badge)}</span>
+              <span class="card__tag">${escapeHTML(dest.tag)}</span>
             </div>
             <div class="card__body">
               <div class="card__meta"><span>${escapeHTML(dest.area)}</span></div>
               <h3 class="card__title">${escapeHTML(dest.name)}</h3>
               <p class="card__desc">${escapeHTML(dest.description)}</p>
               <div class="card__actions">
-                <button type="button" class="btn btn--primary btn--pill btn--sm ripple-target">
-                  Putar Info &#8635;
-                </button>
-                <a class="btn btn--outline btn--pill btn--sm ripple-target js-stop-flip" href="${dest.mapsUrl}" target="_blank" rel="noopener noreferrer">
-                  Maps
-                </a>
+                <button type="button" class="btn btn--primary btn--sm">Putar Info</button>
+                <a class="btn btn--outline btn--sm js-stop-flip" href="${dest.mapsUrl}" target="_blank" rel="noopener noreferrer">Maps</a>
               </div>
             </div>
           </article>
@@ -446,17 +432,13 @@ function renderDestinations() {
               <ul class="dest-info-list">
                 <li><strong>Etika &amp; Pakaian</strong>${escapeHTML(dest.dressCode)}</li>
                 <li><strong>Waktu Ideal</strong>${escapeHTML(dest.bestTime)}</li>
-                <li><strong>Keunggulan Lestari</strong>${escapeHTML(dest.highlight)}</li>
+                <li><strong>Keunggulan</strong>${escapeHTML(dest.highlight)}</li>
               </ul>
               <p class="dest-credit">${escapeHTML(dest.credit)}</p>
             </div>
             <div class="card__actions">
-              <a class="btn btn--light btn--pill btn--sm ripple-target js-stop-flip" href="${dest.mapsUrl}" target="_blank" rel="noopener noreferrer">
-                Buka Maps
-              </a>
-              <button type="button" class="btn btn--glass btn--pill btn--sm ripple-target js-save-ics js-stop-flip" data-id="${escapeHTML(dest.id)}">
-                Simpan .ics
-              </button>
+              <a class="btn btn--light btn--sm js-stop-flip" href="${dest.mapsUrl}" target="_blank" rel="noopener noreferrer">Buka Maps</a>
+              <button type="button" class="btn btn--ghost-light btn--sm js-save-ics js-stop-flip" data-id="${escapeHTML(dest.id)}">Simpan .ics</button>
             </div>
           </article>
         </div>
@@ -481,32 +463,33 @@ function renderDestinations() {
     });
   });
 
-  initCarousel({
+  setupCarousel({
+    key: "dest",
     trackId: "destinations-track",
     prevId: "dest-prev",
     nextId: "dest-next",
     dotsId: "dest-dots",
-    labelPrefix: "Lihat destinasi"
+    labelPrefix: "Destinasi"
   });
 }
 
 /* =========================================================
-   ATLAS DAMPAK: RING SVG, DO'S & DON'TS, & DEK FAKTA
+   ATLAS DAMPAK: RING SVG 2×2, DO'S & DON'TS SMOOTH, DEK FAKTA
 ========================================================= */
 function renderInfographicRings() {
   const container = document.getElementById("infographic-rings");
-  const radius = 36;
+  const radius = 48;
   const circumference = 2 * Math.PI * radius;
 
   container.innerHTML = INFOGRAPHIC_RINGS.map((item) => `
     <article class="ring-card">
       <div class="ring-svg-wrap">
-        <svg class="ring-svg" viewBox="0 0 92 92" aria-hidden="true">
-          <circle class="ring-bg" cx="46" cy="46" r="${radius}" />
+        <svg class="ring-svg" viewBox="0 0 116 116" aria-hidden="true">
+          <circle class="ring-bg" cx="58" cy="58" r="${radius}" />
           <circle
             class="ring-fg"
-            cx="46"
-            cy="46"
+            cx="58"
+            cy="58"
             r="${radius}"
             stroke="${item.color}"
             stroke-dasharray="${circumference.toFixed(2)}"
@@ -514,7 +497,10 @@ function renderInfographicRings() {
             data-target-offset="${(circumference * (1 - item.progress / 100)).toFixed(2)}"
           />
         </svg>
-        <div class="ring-center-val">${escapeHTML(item.value)}</div>
+        <div class="ring-center">
+          <strong>${escapeHTML(item.main)}</strong>
+          <span>${escapeHTML(item.unit)}</span>
+        </div>
       </div>
       <h3>${escapeHTML(item.title)}</h3>
       <p>${escapeHTML(item.desc)}</p>
@@ -528,12 +514,12 @@ function renderInfographicRings() {
         container.querySelectorAll(".ring-fg").forEach((circle, idx) => {
           setTimeout(() => {
             circle.style.strokeDashoffset = circle.dataset.targetOffset;
-          }, idx * 120);
+          }, idx * 110);
         });
         observer.unobserve(entry.target);
       });
     },
-    { threshold: 0.25 }
+    { threshold: 0.2 }
   );
 
   observer.observe(container);
@@ -541,53 +527,87 @@ function renderInfographicRings() {
 
 function renderDosDonts() {
   const tabsWrap = document.getElementById("dd-tabs");
+  const indicator = document.getElementById("dd-tab-indicator");
+  const stage = document.querySelector(".dd-stage");
   const contentWrap = document.getElementById("dd-content");
   const keys = Object.keys(DOS_DONTS_DATA);
 
-  const renderPanel = () => {
-    const data = DOS_DONTS_DATA[state.activeTabDD];
-    contentWrap.style.animation = "none";
-    void contentWrap.offsetWidth;
-    contentWrap.style.animation = "";
+  keys.forEach((k) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `dd-tab ${state.activeTabDD === k ? "is-active" : ""}`;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(state.activeTabDD === k));
+    btn.dataset.ddKey = k;
+    btn.textContent = k;
+    tabsWrap.appendChild(btn);
+  });
 
-    contentWrap.innerHTML = `
+  const tabs = Array.from(tabsWrap.querySelectorAll(".dd-tab"));
+
+  const buildHTML = (key) => {
+    const data = DOS_DONTS_DATA[key];
+    return `
       <div class="dd-box dd-box--do">
-        <h4 class="dd-box__title"><span>✓</span> Dianjurkan (Do's)</h4>
-        <ul>${data.dos.map((d) => `<li><span class="dd-marker">✓</span><span>${escapeHTML(d)}</span></li>`).join("")}</ul>
+        <h4 class="dd-box__title"><span>&#10003;</span> Dianjurkan (Do's)</h4>
+        <ul>${data.dos.map((d) => `<li><span class="dd-marker">&#10003;</span><span>${escapeHTML(d)}</span></li>`).join("")}</ul>
       </div>
       <div class="dd-box dd-box--dont">
-        <h4 class="dd-box__title"><span>×</span> Hindari (Don'ts)</h4>
-        <ul>${data.donts.map((d) => `<li><span class="dd-marker">×</span><span>${escapeHTML(d)}</span></li>`).join("")}</ul>
+        <h4 class="dd-box__title"><span>&times;</span> Hindari (Don'ts)</h4>
+        <ul>${data.donts.map((d) => `<li><span class="dd-marker">&times;</span><span>${escapeHTML(d)}</span></li>`).join("")}</ul>
       </div>
     `;
   };
 
-  tabsWrap.innerHTML = keys.map((k) => `
-    <button
-      type="button"
-      class="dd-tab ripple-target ${state.activeTabDD === k ? "is-active" : ""}"
-      role="tab"
-      aria-selected="${state.activeTabDD === k}"
-      data-dd-key="${escapeHTML(k)}"
-    >${escapeHTML(k)}</button>
-  `).join("");
+  const syncTabIndicator = (immediate = false) => {
+    const active = tabs.find((b) => b.dataset.ddKey === state.activeTabDD);
+    if (active) moveIndicator(indicator, active, immediate);
+  };
 
-  tabsWrap.querySelectorAll(".dd-tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.activeTabDD = btn.dataset.ddKey;
-      tabsWrap.querySelectorAll(".dd-tab").forEach((b) => {
-        const active = b.dataset.ddKey === state.activeTabDD;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      renderPanel();
+  const switchTab = (nextKey) => {
+    if (nextKey === state.activeTabDD || state.ddAnimating) return;
+    state.ddAnimating = true;
+    state.activeTabDD = nextKey;
+
+    tabs.forEach((b) => {
+      const isActive = b.dataset.ddKey === nextKey;
+      b.classList.toggle("is-active", isActive);
+      b.setAttribute("aria-selected", String(isActive));
     });
+    syncTabIndicator(false);
+
+    const startHeight = contentWrap.offsetHeight;
+    stage.style.height = `${startHeight}px`;
+    contentWrap.classList.add("is-leaving");
+
+    setTimeout(() => {
+      contentWrap.innerHTML = buildHTML(nextKey);
+      const nextHeight = contentWrap.scrollHeight;
+      requestAnimationFrame(() => {
+        stage.style.height = `${nextHeight}px`;
+        contentWrap.classList.remove("is-leaving");
+      });
+      setTimeout(() => {
+        stage.style.height = "";
+        state.ddAnimating = false;
+      }, 420);
+    }, 200);
+  };
+
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.ddKey));
   });
 
-  renderPanel();
+  contentWrap.innerHTML = buildHTML(state.activeTabDD);
+  requestAnimationFrame(() => syncTabIndicator(true));
+  window.addEventListener("resize", () => syncTabIndicator(true));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => syncTabIndicator(true));
+  }
 }
 
 function initFactDeck() {
+  const stage = document.getElementById("fact-deck-stage");
   const cardEl = document.getElementById("fact-card");
   const counterEl = document.getElementById("fact-counter");
   const dotsWrap = document.getElementById("fact-dots");
@@ -600,38 +620,49 @@ function initFactDeck() {
   `).join("");
   const dots = dotsWrap.querySelectorAll(".carousel-dot");
 
-  function renderFact(animate = true) {
-    const f = FACTS_DATA[state.factIndex];
-    const inject = () => {
-      cardEl.innerHTML = `
-        <span class="fact-badge">${escapeHTML(f.badge)}</span>
-        <h4>${escapeHTML(f.title)}</h4>
-        <p>${escapeHTML(f.text)}</p>
-      `;
-      counterEl.textContent = `${state.factIndex + 1} / ${FACTS_DATA.length}`;
-      dots.forEach((d, i) => d.classList.toggle("is-active", i === state.factIndex));
-    };
+  function fillFact(idx) {
+    const f = FACTS_DATA[idx];
+    cardEl.innerHTML = `
+      <span class="fact-label">${escapeHTML(f.label)}</span>
+      <h4>${escapeHTML(f.title)}</h4>
+      <p>${escapeHTML(f.text)}</p>
+    `;
+    counterEl.textContent = `${pad2(idx + 1)} / ${pad2(FACTS_DATA.length)}`;
+    dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
+  }
 
-    if (!animate) {
-      inject();
-      return;
-    }
+  function transitionFact(nextIdx, direction = "next") {
+    if (state.factAnimating || nextIdx === state.factIndex) return;
+    state.factAnimating = true;
 
-    cardEl.classList.add("is-swapping");
+    const exitClass = `is-exit-${direction}`;
+    const enterClass = `is-enter-${direction}`;
+
+    cardEl.classList.add(exitClass);
+
     setTimeout(() => {
-      inject();
-      cardEl.classList.remove("is-swapping");
-    }, 200);
+      state.factIndex = (nextIdx + FACTS_DATA.length) % FACTS_DATA.length;
+      cardEl.style.transition = "none";
+      cardEl.classList.remove(exitClass);
+      cardEl.classList.add(enterClass);
+      fillFact(state.factIndex);
+
+      void cardEl.offsetWidth;
+      cardEl.style.transition = "";
+      cardEl.classList.remove(enterClass);
+
+      setTimeout(() => {
+        state.factAnimating = false;
+      }, 380);
+    }, 220);
   }
 
   prevBtn.addEventListener("click", () => {
-    state.factIndex = (state.factIndex - 1 + FACTS_DATA.length) % FACTS_DATA.length;
-    renderFact(true);
+    transitionFact(state.factIndex - 1, "prev");
   });
 
   nextBtn.addEventListener("click", () => {
-    state.factIndex = (state.factIndex + 1) % FACTS_DATA.length;
-    renderFact(true);
+    transitionFact(state.factIndex + 1, "next");
   });
 
   shuffleBtn.addEventListener("click", () => {
@@ -639,22 +670,40 @@ function initFactDeck() {
     while (next === state.factIndex && FACTS_DATA.length > 1) {
       next = Math.floor(Math.random() * FACTS_DATA.length);
     }
-    state.factIndex = next;
-    renderFact(true);
+    transitionFact(next, "shuffle");
   });
 
   dots.forEach((dot) => {
     dot.addEventListener("click", () => {
-      state.factIndex = Number(dot.dataset.factIdx);
-      renderFact(true);
+      const target = Number(dot.dataset.factIdx);
+      transitionFact(target, target > state.factIndex ? "next" : "prev");
     });
   });
 
-  renderFact(false);
+  /* Dukungan swipe jari/pointer */
+  let pointerStartX = null;
+  stage.addEventListener("pointerdown", (e) => {
+    pointerStartX = e.clientX;
+  });
+
+  stage.addEventListener("pointerup", (e) => {
+    if (pointerStartX === null) return;
+    const dx = e.clientX - pointerStartX;
+    pointerStartX = null;
+    if (Math.abs(dx) < 42) return;
+    if (dx < 0) transitionFact(state.factIndex + 1, "next");
+    else transitionFact(state.factIndex - 1, "prev");
+  });
+
+  stage.addEventListener("pointercancel", () => {
+    pointerStartX = null;
+  });
+
+  fillFact(0);
 }
 
 /* =========================================================
-   LINIMASA ALUR PERJALANAN
+   TIMELINE (GRID-ROWS SMOOTH ACCORDION)
 ========================================================= */
 function renderTimeline() {
   const container = document.getElementById("timeline-list");
@@ -664,7 +713,11 @@ function renderTimeline() {
       <p class="timeline-item__phase">${escapeHTML(item.phase)}</p>
       <h3>${escapeHTML(item.title)}</h3>
       <p>${escapeHTML(item.description)}</p>
-      <div class="timeline-item__extra">${escapeHTML(item.extra)}</div>
+      <div class="timeline-item__extra-wrap">
+        <div class="timeline-item__extra-inner">
+          <div class="timeline-item__extra">${escapeHTML(item.extra)}</div>
+        </div>
+      </div>
     </article>
   `).join("");
 
@@ -692,70 +745,96 @@ function renderTimeline() {
 }
 
 /* =========================================================
-   JURNAL & FILTER KATEGORI (TOMBOL, TANPA INPUT TEKS)
+   JURNAL & AKSI NYATA (FILTER + HORIZONTAL CAROUSEL)
 ========================================================= */
 function renderFilters() {
   const container = document.getElementById("category-filters");
   container.innerHTML = CATEGORIES.map((cat) => `
     <button
       type="button"
-      class="filter-pill ripple-target ${state.activeCategory === cat ? "is-active" : ""}"
+      class="filter-tab ${state.activeCategory === cat ? "is-active" : ""}"
       role="tab"
       aria-selected="${state.activeCategory === cat}"
       data-category="${escapeHTML(cat)}"
     >${escapeHTML(cat)}</button>
   `).join("");
 
-  container.querySelectorAll(".filter-pill").forEach((pill) => {
-    pill.addEventListener("click", () => {
-      state.activeCategory = pill.dataset.category;
+  container.querySelectorAll(".filter-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      if (tab.dataset.category === state.activeCategory) return;
+      state.activeCategory = tab.dataset.category;
       renderFilters();
-      renderArticles();
+      renderArticles(true);
     });
   });
 }
 
-function renderArticles() {
-  const grid = document.getElementById("articles-grid");
+function renderArticles(resetScroll = false) {
+  const track = document.getElementById("articles-track");
   const list = state.activeCategory === "Semua"
     ? ARTICLES_DATA
     : ARTICLES_DATA.filter((a) => a.category === state.activeCategory);
 
-  grid.innerHTML = list.map((article) => `
-    <article class="card tilt-card">
-      <div class="card__media">
-        <img
-          src="${article.image}"
-          data-fallback="${article.fallbackArt}"
-          alt="${escapeHTML(article.title)}"
-          loading="lazy"
-          referrerpolicy="no-referrer"
-        />
-        <span class="card__badge">${escapeHTML(article.tag)}</span>
-      </div>
-      <div class="card__body">
-        <div class="card__meta">
-          <span>${escapeHTML(article.category)}</span>
-          <span class="meta-dot" aria-hidden="true"></span>
-          <span>${escapeHTML(article.readTime)}</span>
-        </div>
-        <h3 class="card__title">${escapeHTML(article.title)}</h3>
-        <p class="card__desc card__excerpt">${escapeHTML(article.excerpt)}</p>
-        <div class="card__actions">
-          <button type="button" class="btn btn--outline btn--pill btn--sm ripple-target js-read-article" data-id="${escapeHTML(article.id)}">
-            Baca Artikel &rarr;
-          </button>
-        </div>
-      </div>
-    </article>
-  `).join("");
+  track.style.opacity = "0";
+  track.style.transform = "translateY(6px)";
 
-  bindImageFallbacks(grid);
-  bindTiltCards(grid);
+  const populate = () => {
+    track.innerHTML = list.map((article) => `
+      <div class="carousel-slide">
+        <article class="card">
+          <div class="card__media">
+            <img
+              src="${article.image}"
+              data-fallback="${article.fallbackArt}"
+              alt="${escapeHTML(article.title)}"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            />
+            <span class="card__tag">${escapeHTML(article.tag)}</span>
+          </div>
+          <div class="card__body">
+            <div class="card__meta">
+              <span>${escapeHTML(article.category)}</span>
+              <span>&middot;</span>
+              <span>${escapeHTML(article.readTime)}</span>
+            </div>
+            <h3 class="card__title">${escapeHTML(article.title)}</h3>
+            <p class="card__desc card__excerpt">${escapeHTML(article.excerpt)}</p>
+            <div class="card__actions">
+              <button type="button" class="btn btn--outline btn--sm js-read-article" data-id="${escapeHTML(article.id)}">
+                Baca Artikel &rarr;
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    `).join("");
 
-  grid.querySelectorAll(".js-read-article").forEach((btn) => {
-    btn.addEventListener("click", () => openArticleModal(btn.dataset.id));
-  });
+    bindImageFallbacks(track);
+    track.querySelectorAll(".js-read-article").forEach((btn) => {
+      btn.addEventListener("click", () => openArticleModal(btn.dataset.id));
+    });
+
+    if (resetScroll) track.scrollLeft = 0;
+
+    setupCarousel({
+      key: "articles",
+      trackId: "articles-track",
+      prevId: "articles-prev",
+      nextId: "articles-next",
+      dotsId: "articles-dots",
+      labelPrefix: "Artikel"
+    });
+
+    requestAnimationFrame(() => {
+      track.style.transition = "opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)";
+      track.style.opacity = "1";
+      track.style.transform = "translateY(0)";
+    });
+  };
+
+  if (resetScroll) setTimeout(populate, 140);
+  else populate();
 }
 
 /* =========================================================
@@ -777,7 +856,7 @@ function openArticleModal(articleId) {
   bindImageFallbacks(modal);
 
   document.getElementById("modal-credit").textContent = article.credit;
-  document.getElementById("modal-meta").textContent = `${article.category}  •  ${article.readTime}  •  ${article.tag}`;
+  document.getElementById("modal-meta").textContent = `${article.category} · ${article.readTime}`;
   document.getElementById("modal-title").textContent = article.title;
   document.getElementById("modal-source").textContent = `Referensi: ${article.source}`;
   document.getElementById("modal-body").innerHTML = article.bodyHtml;
@@ -805,7 +884,7 @@ function closeArticleModal() {
       modal.hidden = true;
       state.currentArticleId = null;
     }
-  }, 280);
+  }, 300);
 }
 
 function initModal() {
@@ -816,8 +895,8 @@ function initModal() {
     const article = ARTICLES_DATA.find((a) => a.id === state.currentArticleId);
     if (!article) return;
     copyText(
-      `${article.title}\n${article.excerpt}\n(Referensi: ${article.source} — JejakLestari Bali)`,
-      "Ringkasan artikel disalin!"
+      `${article.title}\n${article.excerpt}\n(${article.source} — JejakLestari Bali)`,
+      "Ringkasan artikel disalin"
     );
   });
 
@@ -841,20 +920,22 @@ function renderContacts() {
   const track = document.getElementById("contacts-track");
   track.innerHTML = CONTACTS_DATA.map((item) => `
     <div class="carousel-slide">
-      <article class="card contact-card tilt-card">
-        <div class="contact-card__icon" aria-hidden="true">${item.icon}</div>
-        <span class="contact-card__type">${escapeHTML(item.type)}</span>
+      <article class="card contact-card">
+        <div class="contact-card__head">
+          <div class="contact-card__icon" aria-hidden="true">${item.icon}</div>
+          <span class="contact-card__type">${escapeHTML(item.type)}</span>
+        </div>
         <h3 class="card__title">${escapeHTML(item.title)}</h3>
         <p class="card__desc">${escapeHTML(item.description)}</p>
         <div class="contact-card__value">${escapeHTML(item.value)}</div>
-        <div class="card__actions" style="width: 100%;">
+        <div class="card__actions">
           <button
             type="button"
-            class="btn btn--primary btn--pill btn--sm ripple-target js-copy-contact"
+            class="btn btn--primary btn--sm js-copy-contact"
             data-label="${escapeHTML(item.copyLabel)}"
             data-value="${escapeHTML(item.value)}"
           >${escapeHTML(item.copyLabel)}</button>
-          <a class="btn btn--outline btn--pill btn--sm ripple-target" href="${item.linkUrl}" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn--outline btn--sm" href="${item.linkUrl}" target="_blank" rel="noopener noreferrer">
             ${escapeHTML(item.linkLabel)}
           </a>
         </div>
@@ -862,12 +943,10 @@ function renderContacts() {
     </div>
   `).join("");
 
-  bindTiltCards(track);
-
   track.querySelectorAll(".js-copy-contact").forEach((btn) => {
     btn.addEventListener("click", () => {
       copyText(btn.dataset.value, `Disalin: ${btn.dataset.value}`);
-      btn.textContent = "Disalin ✓";
+      btn.textContent = "Disalin";
       btn.classList.add("is-copied");
       setTimeout(() => {
         btn.textContent = btn.dataset.label;
@@ -876,111 +955,48 @@ function renderContacts() {
     });
   });
 
-  initCarousel({
+  setupCarousel({
+    key: "contacts",
     trackId: "contacts-track",
     prevId: "contacts-prev",
     nextId: "contacts-next",
     dotsId: "contacts-dots",
-    labelPrefix: "Lihat kontak"
+    labelPrefix: "Kontak"
   });
 }
 
 /* =========================================================
-   SUASANA ALAM (WEB AUDIO API)
+   SCROLL PROGRESS, TIMELINE FILL, REVEAL & SLIDING NAV
 ========================================================= */
-function initAmbientAudio() {
-  const btn = document.getElementById("audio-btn");
-
-  btn.addEventListener("click", async () => {
-    if (!state.audioCtx) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) {
-        showToast("Browser ini belum mendukung Web Audio.");
-        return;
-      }
-
-      const ctx = new AudioContextClass();
-      const bufferSize = ctx.sampleRate * 4;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-
-      let lastOut = 0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        data[i] = (lastOut + 0.02 * white) / 1.02;
-        lastOut = data[i];
-        data[i] *= 0.85;
-      }
-
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 340;
-
-      const lfo = ctx.createOscillator();
-      const lfoGain = ctx.createGain();
-      lfo.frequency.value = 0.14;
-      lfoGain.gain.value = 110;
-      lfo.connect(lfoGain);
-      lfoGain.connect(filter.frequency);
-      lfo.start();
-
-      const masterGain = ctx.createGain();
-      masterGain.gain.value = 0.0;
-
-      source.connect(filter);
-      filter.connect(masterGain);
-      masterGain.connect(ctx.destination);
-      source.start();
-
-      state.audioCtx = ctx;
-      state.audioGain = masterGain;
-    }
-
-    if (state.audioCtx.state === "suspended") {
-      await state.audioCtx.resume();
-    }
-
-    state.isPlaying = !state.isPlaying;
-    const now = state.audioCtx.currentTime;
-    state.audioGain.gain.cancelScheduledValues(now);
-    state.audioGain.gain.setTargetAtTime(state.isPlaying ? 0.18 : 0.0, now, 0.4);
-
-    btn.classList.toggle("is-playing", state.isPlaying);
-    btn.setAttribute("aria-pressed", String(state.isPlaying));
-    showToast(state.isPlaying ? "Suasana alam dinyalakan" : "Suasana alam dimatikan");
-  });
-}
-
-/* =========================================================
-   SCROLL PROGRESS, TIMELINE FILL, REVEAL & NAV AKTIF
-========================================================= */
-function initScrollProgress() {
+function initScrollEffects() {
   const topBar = document.getElementById("scroll-progress-bar");
   const timelineWrap = document.querySelector(".timeline");
   const timelineFill = document.getElementById("timeline-progress");
 
-  const update = () => {
+  let ticking = false;
+  const updateProgress = () => {
     const scrollTop = window.scrollY;
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = maxScroll > 0 ? Math.min(Math.max((scrollTop / maxScroll) * 100, 0), 100) : 0;
-    if (topBar) topBar.style.width = `${pct}%`;
-
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    if (topBar) {
+      topBar.style.transform = `scaleX(${Math.min(Math.max(scrollTop / maxScroll, 0), 1)})`;
+    }
     if (timelineWrap && timelineFill) {
       const rect = timelineWrap.getBoundingClientRect();
-      const raw = (window.innerHeight * 0.72 - rect.top) / rect.height;
+      const raw = (window.innerHeight * 0.72 - rect.top) / Math.max(rect.height, 1);
       timelineFill.style.transform = `scaleY(${Math.min(Math.max(raw, 0), 1)})`;
     }
+    ticking = false;
   };
 
-  window.addEventListener("scroll", update, { passive: true });
-  update();
-}
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateProgress);
+    }
+  }, { passive: true });
+  updateProgress();
 
-function initScrollEffects() {
+  /* Reveal halus */
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -992,19 +1008,41 @@ function initScrollEffects() {
     },
     { threshold: 0.1 }
   );
+  document.querySelectorAll(".reveal, .reveal-stagger").forEach((el) => revealObserver.observe(el));
 
-  document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
-
-  const navItems = document.querySelectorAll(".floating-nav__item");
+  /* Navigasi bawah dengan sliding capsule indicator */
+  const navItems = Array.from(document.querySelectorAll(".floating-nav__item"));
+  const navIndicator = document.getElementById("nav-indicator");
   const watchedIds = ["filosofi", "destinasi", "infografis", "jurnal", "kontak"];
+
+  const setActiveNav = (id, immediate = false) => {
+    let activeEl = null;
+    navItems.forEach((link) => {
+      const match = link.dataset.section === id;
+      link.classList.toggle("is-active", match);
+      if (match) activeEl = link;
+    });
+    if (activeEl) moveIndicator(navIndicator, activeEl, immediate);
+  };
+
+  requestAnimationFrame(() => setActiveNav("filosofi", true));
+  window.addEventListener("resize", () => {
+    const current = navItems.find((l) => l.classList.contains("is-active"));
+    if (current) moveIndicator(navIndicator, current, true);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      const current = navItems.find((l) => l.classList.contains("is-active"));
+      if (current) moveIndicator(navIndicator, current, true);
+    });
+  }
 
   const sectionObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        navItems.forEach((link) => {
-          link.classList.toggle("is-active", link.dataset.section === entry.target.id);
-        });
+        if (entry.isIntersecting) {
+          setActiveNav(entry.target.id, false);
+        }
       });
     },
     { rootMargin: "-35% 0px -50% 0px" }
@@ -1017,11 +1055,10 @@ function initScrollEffects() {
 }
 
 /* =========================================================
-   MULAI APLIKASI
+   MULAI
 ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
   initHeroSlideshow();
-  initRippleEffect();
   renderHarmony();
   renderPillars();
   renderDestinations();
@@ -1030,10 +1067,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initFactDeck();
   renderTimeline();
   renderFilters();
-  renderArticles();
+  renderArticles(false);
   initModal();
   renderContacts();
-  initAmbientAudio();
-  initScrollProgress();
   initScrollEffects();
 });
