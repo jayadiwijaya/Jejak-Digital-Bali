@@ -3,698 +3,648 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JejakLestari Bali — Pariwisata Berkelanjutan &amp; Etika Pulau Dewata</title>
+  <meta
+    name="description"
+    content="Infografis dan panduan editorial pariwisata berkelanjutan di Bali—menjaga kesakralan budaya, mengurangi plastik sekali pakai, dan merawat lanskap alam pulau."
+  />
   <meta name="theme-color" content="#0B1E36" />
-  <title>JejakLestari Bali — Pariwisata Berkelanjutan &amp; Ruang Sakral</title>
 
-  <!-- Typography: Editorial Serif + Modern UI Sans (SF Pro-like feel) -->
+  <!-- Favicon sesuai logo pertama pilihan (pohon kelapa, terasering biru & jalur setapak) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Cdefs%3E%3CclipPath id='b'%3E%3Ccircle cx='50' cy='50' r='39'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23b)'%3E%3Cpath d='M8 58 Q28 48 48 60 T92 54 L92 95 L8 95Z' fill='%231F5F9E'/%3E%3Cpath d='M8 65 Q28 57 44 68 L36 95 L8 95Z' fill='%230B1E36'/%3E%3Cpath d='M52 67 Q72 56 92 61 L92 95 L56 95Z' fill='%230B1E36'/%3E%3Cpath d='M8 61 Q27 52 46 63' stroke='%2360A5FA' stroke-width='3' fill='none'/%3E%3Cpath d='M51 64 Q71 53 92 57' stroke='%2360A5FA' stroke-width='3' fill='none'/%3E%3Cpath d='M48 61 C42 66 56 71 45 81 C40 85 43 90 50 93 L64 93 C53 86 64 78 52 69 C48 66 51 63 52 61Z' fill='%23ffffff'/%3E%3C/g%3E%3Cpath d='M36 82 C37 64 41 47 47 31' stroke='%230B1E36' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M47 31 C34 21 20 26 16 37 C26 30 37 30 46 34Z' fill='%230B1E36'/%3E%3Cpath d='M47 31 C39 14 29 12 24 16 C33 17 41 22 46 32Z' fill='%230B1E36'/%3E%3Cpath d='M47 31 C56 14 68 15 73 20 C62 19 54 24 48 32Z' fill='%230B1E36'/%3E%3Cpath d='M47 31 C64 25 77 32 80 43 C69 34 57 32 48 35Z' fill='%230B1E36'/%3E%3C/svg%3E"
+  />
+
+  <!-- Fonts: Instrument Serif (editorial) + Plus Jakarta Sans (UI modern ala SF Pro) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Dynamic Island Toast Notification -->
-  <div id="toastIsland" class="toast-island" role="status" aria-live="polite" aria-hidden="true">
-    <span class="toast-dot" aria-hidden="true"></span>
-    <span id="toastText">Tersimpan</span>
-  </div>
+  <!-- Definisi SVG Logo Pertama Pilihan (reusable di Header & Footer) -->
+  <svg class="jl-svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="jl-terrace-bowl">
+        <path d="M10 47 H90 A40 40 0 0 1 10 47 Z" />
+      </clipPath>
+      <symbol id="jl-logo-mark" viewBox="0 0 100 100">
+        <!-- Terasering sawah biru bertumpuk & jalur setapak putih di tengah -->
+        <g clip-path="url(#jl-terrace-bowl)">
+          <!-- Sisi kiri terasering -->
+          <path d="M6 52 Q26 44 46 57 L43 92 L6 92 Z" fill="#1F5F9E" />
+          <path d="M6 53 Q25 46 46 58" fill="none" stroke="#60A5FA" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M8 61 Q27 54 44 65 L42 92 L8 92 Z" fill="#0B1E36" />
+          <path d="M8 61 Q26 55 44 66" fill="none" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M12 70 Q28 63 44 73 L43 92 L12 92 Z" fill="#1F5F9E" />
+          <path d="M14 78 Q30 72 44 82 L44 92 L14 92 Z" fill="#0B1E36" />
+          <!-- Sisi kanan terasering -->
+          <path d="M52 55 Q72 45 94 50 L94 92 L52 92 Z" fill="#1F5F9E" />
+          <path d="M52 56 Q72 47 94 51" fill="none" stroke="#60A5FA" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M54 63 Q73 53 94 58 L94 92 L54 92 Z" fill="#0B1E36" />
+          <path d="M55 64 Q74 55 94 59" fill="none" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M57 72 Q75 63 94 67 L94 92 L57 92 Z" fill="#1F5F9E" />
+          <path d="M60 80 Q76 73 94 77 L94 92 L60 92 Z" fill="#0B1E36" />
+          <!-- Jalur setapak putih meliuk ("Jejak") -->
+          <path
+            d="M46 53 C39 58 55 63 45 72 C37 79 44 86 52 92 L69 92 C56 84 65 75 53 66 C46 61 52 56 54 53 Z"
+            fill="#FFFFFF"
+          />
+          <path
+            d="M47 54 C42 58 56 63 48 70"
+            fill="none"
+            stroke="#0B1E36"
+            stroke-width="1.2"
+            opacity="0.22"
+          />
+        </g>
+        <!-- Siluet Pohon Kelapa Navy ("Lestari") -->
+        <path
+          d="M35 80 C36 62 41 44 47.5 29 C48.2 27.4 49.4 27.8 49.6 29.4 C46.2 44.5 41.8 62.5 40.5 80 Z"
+          fill="#0B1E36"
+        />
+        <!-- Kelapa kecil -->
+        <circle cx="45.2" cy="33.2" r="2.1" fill="#0B1E36" />
+        <circle cx="49.5" cy="33.8" r="2" fill="#0B1E36" />
+        <!-- Pelepah kiri -->
+        <path d="M47.8 29.5 C39 14 27 11 21 15 C29 16 39 21 46 29.8 Z" fill="#0B1E36" />
+        <path d="M47.5 30 C33 19 18 22 14 33 C24 27 36 27 46.5 31.8 Z" fill="#0B1E36" />
+        <path d="M47.2 31 C34 29 22 36 19 48 C27 40 37 35 46.6 33.4 Z" fill="#0B1E36" />
+        <!-- Pelepah kanan -->
+        <path d="M48.5 29.5 C57 14 68 12 75 17 C65 18 56 23 49.8 30.2 Z" fill="#0B1E36" />
+        <path d="M48.8 30.2 C64 21 78 25 83 36 C72 29 60 28 49.5 32 Z" fill="#0B1E36" />
+        <path d="M49.2 31.2 C63 32 73 39 75 50 C67 42 58 37 49.6 33.8 Z" fill="#0B1E36" />
+      </symbol>
+    </defs>
+  </svg>
 
-  <!-- Adaptive Frosted-Glass Navbar (mirrors Love Bali structure + macOS Liquid Glass scroll morph) -->
-  <header id="navbar" class="navbar" role="banner">
-    <div class="nav-shell">
-      <a href="#hero" class="brand-lockup" aria-label="Beranda JejakLestari Bali">
-        <span class="brand-badge" aria-hidden="true">
-          <!-- Logo Pertama Pilihan: Pohon Kelapa, Jalur Setapak & Terasering Bali (#0B1E36 / #1F5F9E / #60A5FA) -->
-          <!-- Opsional: ganti SVG di bawah dengan <img src="assets/logo-jejaklestari.png" alt="Logo JejakLestari" /> jika memakai file PNG -->
-          <svg class="brand-emblem" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <clipPath id="jlBowlClipNav">
-                <path d="M13 62C13 91 34 109 60 109C86 109 107 91 107 62Z" />
-              </clipPath>
-            </defs>
-            <!-- Terasering sawah kiri & kanan dengan jalur setapak negative space -->
-            <g clip-path="url(#jlBowlClipNav)">
-              <path d="M8 65C26 62 42 66 53 76L44 114H8Z" fill="#0B1E36" />
-              <path d="M8 72C24 68 41 72 51 82L47 89C37 79 22 76 8 79Z" fill="#1F5F9E" />
-              <path d="M8 80C23 76 39 80 49 90L46 96C36 86 21 83 8 86Z" fill="#60A5FA" />
-              <path d="M8 88C22 84 37 88 47 98L43 107C33 96 20 92 8 95Z" fill="#1F5F9E" />
-              <path d="M8 97C21 93 34 97 42 108L39 112H8Z" fill="#60A5FA" />
+  <!-- Reading progress hairline (macOS / Safari style) -->
+  <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
 
-              <path d="M112 58C88 57 70 64 59 76C67 79 73 86 73 95C73 103 68 109 62 114H112Z" fill="#1F5F9E" />
-              <path d="M112 63C90 61 72 67 60 77C68 79 74 83 78 88C84 78 96 72 112 72Z" fill="#0B1E36" />
-              <path d="M112 70C93 69 78 75 70 86C74 89 77 93 78 98C87 86 98 80 112 80Z" fill="#60A5FA" />
-              <path d="M112 78C95 77 81 84 74 95C76 101 75 106 72 111L112 111Z" fill="#0B1E36" />
-              <path d="M112 88C96 87 83 94 75 106L112 106Z" fill="#1F5F9E" />
-              <path d="M112 97C98 97 87 103 80 112L112 112Z" fill="#60A5FA" />
-
-              <!-- Jalur setapak S-curve di ruang negatif -->
-              <path d="M58 63C50 69 51 74 61 81C72 89 72 99 56 112L40 112C57 98 59 90 49 82C40 75 43 68 54 63Z" fill="#FFFFFF" />
-            </g>
-
-            <!-- Batang & Pelepah Pohon Kelapa -->
-            <path d="M40.5 102C39 83 41 64 52 46L57 48C46.5 65 45.5 82 46.8 102Z" fill="#0B1E36" />
-            <g fill="#0B1E36">
-              <circle cx="51" cy="50" r="2.7" />
-              <circle cx="56" cy="50.5" r="2.6" />
-              <circle cx="53.5" cy="54" r="2.3" />
-              <!-- Pelepah Kiri Atas -->
-              <path d="M54 45C46 31 37 22 25 22C34 25 40 31 45 39C35 33 27 32 19 37C31 36 42 40 50 47Z" />
-              <!-- Pelepah Atas -->
-              <path d="M54 45C49 30 50 18 42 12C51 17 56 26 57 38C61 27 68 18 78 14C69 22 63 32 58 45Z" />
-              <!-- Pelepah Kanan Atas -->
-              <path d="M56 46C65 34 77 27 92 29C80 31 71 36 62 45C72 41 82 42 90 48C78 46 67 47 58 50Z" />
-              <!-- Pelepah Kiri Bawah -->
-              <path d="M51 47C39 45 27 49 20 60C30 54 39 51 49 52C38 56 30 62 25 71C36 64 45 58 52 53Z" />
-              <!-- Pelepah Kanan Bawah -->
-              <path d="M56 49C67 51 74 58 76 70C70 62 64 57 57 54C63 61 65 69 62 77C60 68 57 60 54 53Z" />
-            </g>
+  <!-- ========================================================================
+       HEADER / NAVBAR (Ala lovebali.baliprov.go.id: Transparan -> Frosted White)
+       ======================================================================== -->
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a href="#beranda" class="brand" aria-label="JejakLestari Bali — Beranda">
+        <span class="brand-badge">
+          <svg class="brand-logo-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <use href="#jl-logo-mark"></use>
           </svg>
         </span>
         <span class="brand-wordmark">
           <span class="brand-title">JejakLestari</span>
-          <span class="brand-subtitle">BALI</span>
+          <span class="brand-sub">BALI</span>
         </span>
       </a>
 
-      <!-- Desktop Navigation Tabs (mirrors Love Bali tab hierarchy) -->
-      <nav class="nav-links" aria-label="Navigasi utama">
-        <a href="#destinasi" class="nav-item">Destinasi</a>
-        <a href="#jurnal" class="nav-item">Jurnal</a>
-        <a href="#tahukah-kamu" class="nav-item">Tahukah Kamu</a>
-        <a href="#acara" class="nav-item">Acara</a>
-        <a href="#tentang" class="nav-item">Tentang Kami</a>
+      <!-- Tab Navigasi Utama (Desktop) -->
+      <nav class="site-nav" aria-label="Navigasi Utama">
+        <ul class="nav-links" data-nav-list>
+          <li><a href="#destinasi" class="nav-link">Destinasi</a></li>
+          <li><a href="#tahukah-kamu" class="nav-link">Tahukah Kamu</a></li>
+          <li><a href="#jurnal" class="nav-link">Jurnal</a></li>
+          <li><a href="#aksi-nyata" class="nav-link">Aksi Nyata</a></li>
 
-        <div class="nav-dropdown">
-          <button type="button" class="nav-item nav-drop-btn" aria-expanded="false">
-            Panduan
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
-          </button>
-          <div class="dropdown-menu">
-            <a href="#panduan-lokasi" class="dropdown-link">
-              <span class="dl-title">Etika Ruang Sakral</span>
-              <span class="dl-desc">Tata krama berpura dan kawasan suci</span>
-            </a>
-            <a href="#tahukah-kamu" class="dropdown-link">
-              <span class="dl-title">Kurangi Plastik</span>
-              <span class="dl-desc">Langkah kecil bebas sampah sekali pakai</span>
-            </a>
-            <a href="#jelajah-virtual" class="dropdown-link">
-              <span class="dl-title">Jelajah Virtual</span>
-              <span class="dl-desc">Pratinjau panorama lanskap Bali</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="nav-dropdown">
-          <button type="button" class="nav-item nav-drop-btn" aria-expanded="false">
-            Aksi Nyata
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
-          </button>
-          <div class="dropdown-menu">
-            <a href="#mitra" class="dropdown-link">
-              <span class="dl-title">Mitra Pelestarian</span>
-              <span class="dl-desc">Komunitas &amp; bank sampah desa adat</span>
-            </a>
-            <button type="button" class="dropdown-link js-open-pledge">
-              <span class="dl-title">Tulis Komitmen</span>
-              <span class="dl-desc">Ikut gerakan wisata bertanggung jawab</span>
+          <li class="nav-dropdown" data-dropdown>
+            <button
+              type="button"
+              class="nav-link dropdown-toggle"
+              data-dropdown-trigger
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              Panduan
+              <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </button>
-          </div>
-        </div>
+            <div class="dropdown-menu" role="menu">
+              <a href="#panduan" class="dropdown-item" role="menuitem">
+                <span class="dropdown-item-title">Infografis &amp; Etika</span>
+                <span class="dropdown-item-desc">Panduan visual tata krama di area sakral.</span>
+              </a>
+              <a href="#aksi-nyata" class="dropdown-item" role="menuitem">
+                <span class="dropdown-item-title">Bebas Plastik</span>
+                <span class="dropdown-item-desc">Lokasi isi ulang air &amp; tips minim sampah.</span>
+              </a>
+              <a href="#tahukah-kamu" class="dropdown-item" role="menuitem">
+                <span class="dropdown-item-title">Fakta Ekosistem</span>
+                <span class="dropdown-item-desc">Angka kunci Subak, pesisir, &amp; budaya Bali.</span>
+              </a>
+            </div>
+          </li>
+
+          <li class="nav-dropdown" data-dropdown>
+            <button
+              type="button"
+              class="nav-link dropdown-toggle"
+              data-dropdown-trigger
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              Tentang
+              <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <a href="#tentang" class="dropdown-item" role="menuitem">
+                <span class="dropdown-item-title">Misi JejakLestari</span>
+                <span class="dropdown-item-desc">Menjaga keharmonisan Tri Hita Karana.</span>
+              </a>
+              <a href="#pilar" class="dropdown-item" role="menuitem">
+                <span class="dropdown-item-title">Pilar &amp; Jejaring</span>
+                <span class="dropdown-item-desc">Komunitas lokal dan konservasi alam.</span>
+              </a>
+            </div>
+          </li>
+        </ul>
       </nav>
 
-      <!-- Right Controls: Spotlight Search + CTA + Mobile Hamburger -->
-      <div class="nav-actions">
-        <button id="openSpotlight" type="button" class="icon-pill-btn" aria-label="Cari cepat (Ctrl+K)" title="Cari cepat (⌘K / Ctrl+K)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          <span class="kbd-hint">⌘K</span>
-        </button>
-
-        <button type="button" class="nav-cta magnetic js-open-pledge">Ikut Aksi</button>
-
-        <button id="mobileToggle" type="button" class="hamburger-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileDrawer">
+      <!-- Sisi Kanan Header -->
+      <div class="header-actions">
+        <span class="locale-chip" aria-label="Bahasa Indonesia">
+          <span class="locale-flag" aria-hidden="true"></span>
+          ID
+        </span>
+        <a href="#panduan" class="btn-header-cta">Panduan →</a>
+        <button
+          type="button"
+          class="menu-toggle"
+          data-menu-toggle
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+        >
           <span></span>
           <span></span>
           <span></span>
         </button>
       </div>
     </div>
-    <!-- Hairline scroll reading progress -->
-    <div class="scroll-progress-track" aria-hidden="true">
-      <div id="scrollProgress" class="scroll-progress-fill"></div>
-    </div>
   </header>
 
-  <!-- Mobile iOS Frosted-Glass Drawer -->
-  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
-  <aside id="mobileDrawer" class="mobile-drawer" aria-hidden="true" aria-label="Menu navigasi seluler">
+  <!-- Mobile Drawer + Backdrop (Spring Slide iOS) -->
+  <div class="drawer-backdrop" data-drawer-backdrop aria-hidden="true"></div>
+  <aside class="mobile-drawer" data-mobile-drawer aria-hidden="true" aria-label="Menu Mobile">
     <div class="drawer-header">
-      <div class="brand-lockup dark">
-        <span class="brand-badge sm" aria-hidden="true">
-          <svg class="brand-emblem" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs><clipPath id="jlBowlClipMob"><path d="M13 62C13 91 34 109 60 109C86 109 107 91 107 62Z"/></clipPath></defs>
-            <g clip-path="url(#jlBowlClipMob)">
-              <path d="M8 65C26 62 42 66 53 76L44 114H8Z" fill="#0B1E36" />
-              <path d="M8 72C24 68 41 72 51 82L47 89C37 79 22 76 8 79Z" fill="#1F5F9E" />
-              <path d="M8 80C23 76 39 80 49 90L46 96C36 86 21 83 8 86Z" fill="#60A5FA" />
-              <path d="M112 58C88 57 70 64 59 76C67 79 73 86 73 95C73 103 68 109 62 114H112Z" fill="#1F5F9E" />
-              <path d="M112 63C90 61 72 67 60 77C68 79 74 83 78 88C84 78 96 72 112 72Z" fill="#0B1E36" />
-              <path d="M112 70C93 69 78 75 70 86C74 89 77 93 78 98C87 86 98 80 112 80Z" fill="#60A5FA" />
-              <path d="M112 78C95 77 81 84 74 95C76 101 75 106 72 111L112 111Z" fill="#0B1E36" />
-              <path d="M58 63C50 69 51 74 61 81C72 89 72 99 56 112L40 112C57 98 59 90 49 82C40 75 43 68 54 63Z" fill="#FFFFFF" />
-            </g>
-            <path d="M40.5 102C39 83 41 64 52 46L57 48C46.5 65 45.5 82 46.8 102Z" fill="#0B1E36" />
-            <g fill="#0B1E36">
-              <circle cx="51" cy="50" r="2.7"/><circle cx="56" cy="50.5" r="2.6"/>
-              <path d="M54 45C46 31 37 22 25 22C34 25 40 31 45 39C35 33 27 32 19 37C31 36 42 40 50 47Z"/>
-              <path d="M54 45C49 30 50 18 42 12C51 17 56 26 57 38C61 27 68 18 78 14C69 22 63 32 58 45Z"/>
-              <path d="M56 46C65 34 77 27 92 29C80 31 71 36 62 45C72 41 82 42 90 48C78 46 67 47 58 50Z"/>
-              <path d="M51 47C39 45 27 49 20 60C30 54 39 51 49 52C38 56 30 62 25 71C36 64 45 58 52 53Z"/>
-              <path d="M56 49C67 51 74 58 76 70C70 62 64 57 57 54C63 61 65 69 62 77C60 68 57 60 54 53Z"/>
-            </g>
+      <a href="#beranda" class="brand brand-dark" data-drawer-close>
+        <span class="brand-badge brand-badge-soft">
+          <svg class="brand-logo-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <use href="#jl-logo-mark"></use>
           </svg>
         </span>
         <span class="brand-wordmark">
           <span class="brand-title">JejakLestari</span>
-          <span class="brand-subtitle">BALI</span>
+          <span class="brand-sub">BALI</span>
         </span>
-      </div>
-      <button id="drawerClose" type="button" class="close-circle" aria-label="Tutup menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </a>
+      <button type="button" class="drawer-close-btn" data-drawer-close aria-label="Tutup menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
       </button>
     </div>
 
-    <div class="drawer-links">
-      <a href="#destinasi" class="drawer-link"><span>Destinasi Lestari</span><small>Spot alam &amp; budaya</small></a>
-      <a href="#tahukah-kamu" class="drawer-link"><span>Tahukah Kamu</span><small>Infografis &amp; fakta cepat</small></a>
-      <a href="#panduan-lokasi" class="drawer-link"><span>Panduan Lokasi</span><small>Etika di setiap kawasan</small></a>
-      <a href="#jelajah-virtual" class="drawer-link"><span>Jelajah Virtual</span><small>Pratinjau panorama 360°</small></a>
-      <a href="#acara" class="drawer-link"><span>Agenda &amp; Acara</span><small>Festival budaya &amp; konservasi</small></a>
-      <a href="#jurnal" class="drawer-link"><span>Jurnal &amp; Aksi Nyata</span><small>Esai, ruang sakral &amp; budaya</small></a>
-      <a href="#tentang" class="drawer-link"><span>Tentang Kami</span><small>Visi Tri Hita Karana</small></a>
-      <a href="#mitra" class="drawer-link"><span>Mitra Pelestarian</span><small>Komunitas &amp; kolaborasi</small></a>
+    <div class="drawer-nav">
+      <a href="#beranda" class="drawer-link" data-drawer-close>Beranda</a>
+      <a href="#tentang" class="drawer-link" data-drawer-close>Tentang Misi</a>
+      <a href="#destinasi" class="drawer-link" data-drawer-close>Destinasi Lestari</a>
+      <a href="#panduan" class="drawer-link" data-drawer-close>Infografis &amp; Panduan</a>
+      <a href="#tahukah-kamu" class="drawer-link" data-drawer-close>Tahukah Kamu</a>
+      <a href="#jurnal" class="drawer-link" data-drawer-close>Jurnal Editorial</a>
+      <a href="#aksi-nyata" class="drawer-link" data-drawer-close>Aksi Nyata</a>
     </div>
 
     <div class="drawer-footer">
-      <button type="button" class="btn btn-primary full js-open-pledge">Tulis Komitmen Lestari</button>
-      <p class="drawer-meta">Gerakan pariwisata berkelanjutan untuk Bali.</p>
+      <a href="#panduan" class="btn btn-primary btn-block" data-drawer-close>Lihat Infografis →</a>
+      <p class="drawer-note">Panduan pariwisata berkelanjutan untuk Bali yang lestari.</p>
     </div>
   </aside>
 
-  <main>
-    <!-- 1. HERO / SAMPUL: Auto-advance + Swipe/Drag ONLY (No Prev/Next/Play/Stop buttons) -->
-    <section id="hero" class="hero" aria-label="Sampul utama JejakLestari Bali">
-      <div id="heroSlides" class="hero-slides" aria-hidden="true"></div>
-      <div class="hero-vignette" aria-hidden="true"></div>
+  <main id="beranda">
+    <!-- ======================================================================
+         HERO SAMPUL (Auto-rotate + Swipe/Drag halus, TANPA tombol Play/Stop & Panah)
+         ====================================================================== -->
+    <section class="hero" data-hero aria-label="Sampul utama JejakLestari Bali">
+      <div class="hero-slides" data-hero-track id="hero-slides-container">
+        <!-- Diisi otomatis oleh js/data.js -->
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
 
-      <div class="container hero-grid">
-        <div class="hero-copy" id="heroCopy">
-          <div class="hero-eyebrow-wrap">
-            <span class="eyebrow-line" aria-hidden="true"></span>
-            <span id="heroEyebrow" class="hero-eyebrow">SUBAK JATILUWIH, TABANAN</span>
-          </div>
-
-          <h1 class="hero-title" id="heroTitle">
-            JejakLestari
-            <span class="hero-title-italic">Bali</span>
-          </h1>
-
-          <p id="heroDesc" class="hero-desc">
-            Infografis dan panduan editorial pariwisata berkelanjutan di Bali—menjaga kesakralan budaya, mengurangi plastik sekali pakai, dan merawat lanskap alam pulau.
+      <div class="container hero-content">
+        <div class="hero-copy">
+          <p class="hero-eyebrow" data-hero-eyebrow>SUBAK JATILUWIH, TABANAN</p>
+          <h1 class="hero-title" data-hero-title>JejakLestari<br /><em>Bali</em></h1>
+          <p class="hero-desc" data-hero-desc>
+            Infografis dan panduan editorial pariwisata berkelanjutan di Bali—menjaga kesakralan
+            budaya, mengurangi plastik sekali pakai, dan merawat lanskap alam pulau.
           </p>
-
           <div class="hero-cta-row">
-            <a id="heroCtaPrimary" href="#tahukah-kamu" class="btn btn-white magnetic">
-              <span>Lihat Infografis</span>
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+            <a href="#panduan" class="btn btn-hero-solid">
+              Lihat Infografis
+              <span aria-hidden="true">→</span>
             </a>
-            <a id="heroCtaSecondary" href="#destinasi" class="btn btn-glass magnetic">Jelajahi Lokasi</a>
-          </div>
-
-          <div class="hero-swipe-hint" aria-hidden="true">
-            <span class="swipe-pill">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg>
-              Geser sampul untuk melihat lokasi lain
-            </span>
+            <a href="#destinasi" class="btn btn-hero-ghost">Jelajahi Lokasi</a>
           </div>
         </div>
 
-        <!-- Floating Right Impact Card (inspired directly by Love Bali's hero glass card) -->
-        <aside class="hero-impact-card reveal-hero-card" aria-label="Kalkulator aksi hijau harian">
-          <div class="impact-label">Dampak Hijau Harian</div>
-          <div class="impact-value" id="impactValue">3 Botol</div>
-          <div class="impact-sub" id="impactSub">≈ <strong>420 gr</strong> jejak plastik dicegah per perjalanan</div>
-
-          <div class="segmented-control impact-segmented" id="impactToggle" role="tablist" aria-label="Pilih mode perjalanan">
-            <span class="segmented-glider" id="impactGlider" aria-hidden="true"></span>
-            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-mode="solo">
-              <span class="seg-dot"></span>Individu
+        <!-- Kartu Ringkasan Mengambang ala Love Bali (Tourist Levy -> Komitmen Lestari) -->
+        <aside class="hero-float-card" data-no-swipe aria-label="Ringkasan komitmen lestari">
+          <div class="hero-card-eyebrow">Komitmen Lestari</div>
+          <div class="hero-card-metric" id="hero-card-metric">0</div>
+          <div class="hero-card-sub" id="hero-card-sub">plastik sekali pakai per perjalanan</div>
+          <div class="hero-card-divider"></div>
+          <div class="hero-card-label">Pilih peranmu</div>
+          <div class="hero-role-toggle" role="tablist" aria-label="Peran pengunjung">
+            <button
+              type="button"
+              class="role-option is-active"
+              data-eco-role="wisatawan"
+              role="tab"
+              aria-selected="true"
+            >
+              <span class="role-dot"></span> Wisatawan
             </button>
-            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-mode="group">
-              <span class="seg-dot"></span>Grup (4+)
+            <button
+              type="button"
+              class="role-option"
+              data-eco-role="komunitas"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="role-dot"></span> Komunitas
             </button>
           </div>
-
-          <button id="btnImpactAction" type="button" class="btn btn-ocean full magnetic js-open-pledge">
-            <span>Mulai Aksi Nyata</span>
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-          </button>
-
-          <a id="btnImpactGuide" href="#panduan-lokasi" class="btn btn-soft-outline full">
-            Panduan Etika Wisata
-          </a>
-
-          <div class="impact-foot">
-            <span>Sudah <strong id="pledgeCountDisplay">1.284</strong> pelancong ikut berkomitmen</span>
-          </div>
+          <p class="hero-card-tip" id="hero-card-tip">
+            Bawa botol isi ulang &amp; pakaian sopan saat memasuki kawasan pura dan desa adat.
+          </p>
+          <a href="#aksi-nyata" class="btn btn-card-accent btn-block">Mulai Aksi Nyata</a>
+          <a href="#panduan" class="btn btn-card-outline btn-block">Baca Etika Bali</a>
         </aside>
       </div>
 
-      <!-- Minimal Bottom Progress Bar (Matches Screenshot 03 / 05 — no arrows, no play/pause) -->
-      <div class="hero-bottom">
-        <div class="container hero-progress-row">
-          <span id="heroCounter" class="hero-counter">01 / 05</span>
-          <div class="hero-track" aria-hidden="true">
-            <div id="heroProgressBar" class="hero-track-fill"></div>
+      <!-- Indikator bawah bersih: counter + progress bar + titik geser -->
+      <div class="container hero-bottom-bar">
+        <div class="hero-progress-group">
+          <span class="hero-counter" data-hero-counter>01 / 05</span>
+          <div class="hero-progress-track" aria-hidden="true">
+            <span class="hero-progress-fill" data-hero-progress></span>
           </div>
-          <div id="heroDots" class="hero-dots" role="tablist" aria-label="Pilih slide sampul"></div>
         </div>
+        <div class="hero-dots" data-hero-dots aria-label="Navigasi slide sampul"></div>
       </div>
     </section>
 
-    <!-- 2. TENTANG KAMI (Mirrors Love Bali Editorial Intro Split) -->
-    <section id="tentang" class="section section-light">
-      <div class="container about-grid">
-        <div class="about-media reveal" data-tilt="subtle">
-          <div class="about-img-frame">
-            <img id="aboutImage" src="assets/images/ulundanu.jpg" alt="Candi Bentar dan lanskap sakral Bali" class="about-img" />
-            <div class="about-floating-chip">
-              <span class="chip-dot"></span>
-              <div>
-                <strong>Tri Hita Karana</strong>
-                <span>Alam · Manusia · Spiritual</span>
-              </div>
-            </div>
+    <!-- ======================================================================
+         TENTANG / INTRO EDITORIAL (Split 2 Kolom ala Love Bali)
+         ====================================================================== -->
+    <section id="tentang" class="section section-intro">
+      <div class="container intro-grid">
+        <div class="intro-media reveal" data-reveal>
+          <div class="intro-img-frame" id="intro-image-slot">
+            <!-- Diisi otomatis oleh js/data.js -->
+          </div>
+          <div class="intro-floating-stat glass-card">
+            <strong data-count-to="3" data-suffix=" Pilar">3 Pilar</strong>
+            <span>Parahyangan · Pawongan · Palemahan</span>
           </div>
         </div>
 
-        <div class="about-copy reveal" style="--delay: 0.12s">
-          <span class="section-eyebrow">Visi JejakLestari</span>
-          <h2 class="section-heading">
-            <span class="accent-text">JejakLestari mengajak Anda</span> merawat alam, budaya, dan ruang sakral Bali.
+        <div class="intro-copy reveal" data-reveal>
+          <span class="section-kicker">FILOSOFI PULAU DEWATA</span>
+          <h2 class="section-title section-title-left">
+            JejakLestari mengajakmu merawat alam, budaya, dan kesakralan Bali.
           </h2>
-          <p class="section-text">
-            Setiap langkah meninggalkan jejak. Melalui kurasi infografis, panduan etika lokal, dan cerita komunitas desa adat, kami membantu wisatawan serta masyarakat menjaga keseimbangan pulau—dari gunung hingga pesisir.
+          <p class="section-lead">
+            Sebagai ruang editorial pariwisata berkelanjutan, kami merangkum panduan praktis
+            berbasis kearifan lokal <em>Tri Hita Karana</em>—agar setiap jejak langkah yang kamu
+            tinggalkan membawa manfaat bagi masyarakat adat, laut, dan hutan Bali.
           </p>
-          <p class="section-text subtle">
-            Fokus utama kami sederhana: kurangi plastik sekali pakai, hormati batas ruang suci, dukung ekonomi desa, dan biarkan keaslian Bali tetap lestari untuk generasi mendatang.
-          </p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-outline-dark magnetic js-open-about">
-              <span>Selengkapnya tentang Kami</span>
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- 3. MITRA & AKSI BERSAMA (Mirrors Love Bali "Our Partner" 2-column cards) -->
-    <section id="mitra" class="section section-tinted">
-      <div class="container">
-        <div class="section-head-center reveal">
-          <span class="section-eyebrow">Kolaborasi Pulau</span>
-          <h2 class="section-heading">Mitra Pelestarian</h2>
-          <p class="section-sub">
-            Jejaring komunitas, bank sampah, dan pengelola desa adat yang merawat ekosistem Bali secara bersama-sama.
-          </p>
-        </div>
-
-        <div class="partner-grid">
-          <article class="partner-card reveal" style="--delay: 0.06s" data-tilt="subtle">
-            <div class="glare" aria-hidden="true"></div>
-            <h3>Bank Sampah &amp; Desa Adat</h3>
-            <p>
-              Pengumpulan, pemilahan, serta daur ulang sampah dari kawasan wisata dan pura demi lingkungan desa yang bersih serta bernilai ekonomi.
-            </p>
-            <div class="partner-inner-box">
-              <div class="partner-mini-icon ocean">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 01-1.57-.881 1.785 1.785 0 01-.004-1.784L7.196 9.5M11 19h8.2a1.8 1.8 0 001.55-.89 1.78 1.78 0 00.01-1.77L16.5 9.5M9.5 5.5L12 2l2.5 3.5"/></svg>
-              </div>
-              <div class="partner-mini-info">
-                <strong>Jaringan Resik Bali</strong>
-                <span>42+ titik pilah aktif di 9 kabupaten/kota</span>
-              </div>
-              <button type="button" class="btn btn-outline-dark sm magnetic js-toast-action" data-msg="Membuka direktori 42+ titik pilah sampah Bali.">
-                Lihat Titik
-              </button>
+          <div class="intro-metrics">
+            <div class="mini-metric">
+              <strong data-count-to="5" data-suffix="+">5+</strong>
+              <span>Panduan Inti</span>
             </div>
-          </article>
-
-          <article class="partner-card reveal" style="--delay: 0.14s" data-tilt="subtle">
-            <div class="glare" aria-hidden="true"></div>
-            <h3>Komunitas &amp; Relawan</h3>
-            <p>
-              Bergabunglah dalam aksi bersih pantai, penanaman mangrove, dokumentasi budaya, serta edukasi ramah lingkungan bersama generasi muda Bali.
-            </p>
-            <div class="partner-inner-box dashed">
-              <div class="partner-mini-info centered">
-                <strong>Pendaftaran Relawan Terbuka</strong>
-                <span>Terbuka untuk pelajar, warga lokal, komunitas, dan wisatawan peduli Bali.</span>
-              </div>
-              <button type="button" class="btn btn-navy sm magnetic js-open-pledge">
-                Gabung Relawan
-              </button>
+            <div class="mini-metric">
+              <strong data-count-to="12">12</strong>
+              <span>Jurnal &amp; Aksi</span>
             </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. DESTINASI LESTARI (Mirrors Love Bali "Places of Interest": Left Featured + Right 2x3 Grid) -->
-    <section id="destinasi" class="section section-light">
-      <div class="container">
-        <div class="section-head-center reveal">
-          <span class="section-eyebrow">Destinasi Pilihan</span>
-          <h2 class="section-heading">Destinasi Lestari</h2>
-          <p class="section-sub">
-            Kawasan alam, subak, dan ruang sakral paling ikonik di Bali yang patut dikunjungi dengan kesadaran penuh.
-          </p>
-        </div>
-
-        <div class="showcase-split reveal" style="--delay: 0.08s">
-          <!-- Featured Left Card -->
-          <div id="featuredDestination" class="featured-card" data-tilt="subtle">
-            <div class="glare" aria-hidden="true"></div>
-            <!-- Populated dynamically by script.js -->
+            <div class="mini-metric">
+              <strong data-count-to="100" data-suffix="%">100%</strong>
+              <span>Ramah Alam</span>
+            </div>
           </div>
 
-          <!-- Right 2x3 Thumbnail Grid (Horizontal snap scroll on mobile) -->
-          <div id="destGrid" class="mini-grid-2x3" role="listbox" aria-label="Pilih destinasi lestari"></div>
+          <a href="#pilar" class="btn btn-pill-outline">Tentang Misi Kami →</a>
         </div>
       </div>
     </section>
 
-    <!-- 5. PANDUAN LOKASI (Mirrors Love Bali "Authorized Money Changer": Left 3x2 grid + Right Dark Info Card) -->
-    <section id="panduan-lokasi" class="section section-tinted">
+    <!-- ======================================================================
+         PILAR & JEJARING (Ala "Our Partner" di Love Bali)
+         ====================================================================== -->
+    <section id="pilar" class="section section-alt">
       <div class="container">
-        <div class="section-head-center reveal">
-          <span class="section-eyebrow">Etika Kawasan</span>
-          <h2 class="section-heading">Panduan Ramah Alam</h2>
-          <p class="section-sub">
-            Setiap wilayah di Bali memiliki karakter serta aturan adat berbeda. Kenali etika kunjungan sebelum melangkah.
+        <div class="section-header reveal" data-reveal>
+          <span class="section-kicker">EKOSISTEM BERSAMA</span>
+          <h2 class="section-title">Pilar &amp; Jejaring Lestari</h2>
+          <p class="section-subtitle">
+            Kolaborasi warga lokal, pelaku wisata bertanggung jawab, dan penjelajah sadar lingkungan.
           </p>
         </div>
 
-        <div class="guide-split reveal" style="--delay: 0.08s">
-          <div id="guideLocationGrid" class="location-grid-3x2"></div>
+        <div class="pillars-grid" id="pillars-grid">
+          <!-- Diisi otomatis oleh js/data.js -->
+        </div>
+      </div>
+    </section>
 
-          <aside class="guide-dark-card" data-tilt="subtle">
-            <div class="glare" aria-hidden="true"></div>
-            <div class="guide-dark-overlay"></div>
-            <div class="guide-dark-content">
-              <span class="pill-tag glass">Tata Krama Kunjungan</span>
-              <h3>Jaga Kesakralan, Nikmati Keaslian Bali</h3>
-              <p>
-                Kenakan kamen dan selendang di area pura, bawa botol minum isi ulang, tetap berjalan pada jalur resmi, serta minta izin sebelum memotret umat yang sedang bersembahyang.
+    <!-- ======================================================================
+         DESTINASI LESTARI — MASTER-DETAIL SHOWCASE (Ala "Places of Interest" Love Bali)
+         ====================================================================== -->
+    <section id="destinasi" class="section spotlight-section" data-spotlight>
+      <div class="container">
+        <div class="section-header reveal" data-reveal>
+          <span class="section-kicker">JELAJAHI DENGAN BIJAK</span>
+          <h2 class="section-title">Destinasi Lestari</h2>
+          <p class="section-subtitle">
+            Pilih lokasi di sisi kanan untuk melihat sorotan etika kunjungan, pesona alam, dan tips berkunjung.
+          </p>
+        </div>
+
+        <div class="spotlight-layout reveal" data-reveal>
+          <!-- Kartu Utama Kiri -->
+          <article class="spotlight-main" data-spotlight-stage>
+            <img
+              data-spotlight-img
+              src=""
+              alt="Destinasi Bali"
+              class="spotlight-main-img"
+            />
+            <div class="spotlight-main-scrim" aria-hidden="true"></div>
+            <div class="spotlight-main-body">
+              <span class="spotlight-tag" data-spotlight-tag>Warisan Budaya</span>
+              <h3 class="spotlight-main-title" data-spotlight-title>Subak Jatiluwih</h3>
+              <p class="spotlight-location">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <circle cx="12" cy="9" r="2.5" fill="currentColor" />
+                </svg>
+                <span data-spotlight-location>Kabupaten Tabanan</span>
               </p>
-              <div class="btn-row">
-                <button type="button" class="btn btn-glass magnetic js-open-ethics">Lihat Daftar Etika</button>
-                <a href="#tahukah-kamu" class="btn btn-white-outline magnetic">Baca Infografis</a>
-              </div>
+              <p class="spotlight-desc" data-spotlight-desc></p>
+              <a
+                href="#modal"
+                class="btn btn-hero-ghost btn-sm"
+                data-spotlight-link
+                data-modal-open
+              >
+                Baca Selengkapnya →
+              </a>
             </div>
-          </aside>
+          </article>
+
+          <!-- Grid 3x2 Thumbnail Kanan -->
+          <div class="spotlight-grid" id="spotlight-thumbs">
+            <!-- Diisi otomatis oleh js/data.js -->
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. TAHUKAH KAMU (Ultra-Smooth 3D Interactive Cards + Spring Modal Reader) -->
-    <section id="tahukah-kamu" class="section section-light">
+    <!-- ======================================================================
+         BANNER PANGGILAN ETIKA & PANDUAN (Ala "Authorized Money Changer" + "Tour 360")
+         ====================================================================== -->
+    <section id="panduan" class="section section-alt">
       <div class="container">
-        <div class="section-head-split reveal">
+        <div class="callout-banner reveal" data-reveal id="ethics-callout">
+          <!-- Diisi otomatis oleh js/data.js -->
+        </div>
+
+        <div class="section-header section-header-row reveal" data-reveal>
           <div>
-            <span class="section-eyebrow">Edukasi &amp; Infografis</span>
-            <h2 class="section-heading">Tahukah Kamu?</h2>
-            <p class="section-sub left">
-              Fakta singkat, visual interaktif, dan panduan praktis tentang ekologi serta kearifan lokal Bali. Klik kartu untuk membaca detail lengkap.
+            <span class="section-kicker">INFOGRAFIS EDITORIAL</span>
+            <h2 class="section-title section-title-left">Panduan Visual Bali</h2>
+            <p class="section-subtitle section-subtitle-left">
+              Ringkasan cepat yang mudah dipahami sebelum dan selama perjalananmu di Bali.
             </p>
           </div>
-          <span class="hint-chip">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3m-3.5-6.5l-2 2m-7 7l-2 2m0-11l2 2m7 7l2 2"/></svg>
-            Arahkan &amp; ketuk kartu
-          </span>
+          <a href="#jurnal" class="btn btn-pill-outline">Lihat Jurnal →</a>
         </div>
 
-        <div id="tahukahGrid" class="tahukah-grid"></div>
+        <div class="guides-grid" id="guides-grid">
+          <!-- Diisi otomatis oleh js/data.js -->
+        </div>
       </div>
     </section>
 
-    <!-- 7. JELAJAH VIRTUAL (Mirrors Love Bali "Virtual Destination Tour 360") -->
-    <section id="jelajah-virtual" class="section section-tinted">
+    <!-- ======================================================================
+         TAHUKAH KAMU — Animasi Apple Smooth Expand + Mobile Snap Carousel
+         ====================================================================== -->
+    <section id="tahukah-kamu" class="section" data-facts-section>
       <div class="container">
-        <div class="section-head-split reveal">
-          <div>
-            <span class="section-eyebrow">Panorama Pulau</span>
-            <h2 class="section-heading">Jelajah Sudut Lestari 360°</h2>
-            <p class="section-sub left">
-              Intip keindahan taman air, air terjun tersembunyi, hingga lembah hijau Bali dari sudut pandang imersif.
-            </p>
-          </div>
-          <button type="button" class="btn btn-outline-dark sm magnetic js-toast-action" data-msg="Mode panorama interaktif sedang disiapkan—klik kartu untuk pratinjau lokasi.">
-            Lihat Semua
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-          </button>
-        </div>
-
-        <div id="virtualGrid" class="virtual-grid"></div>
-      </div>
-    </section>
-
-    <!-- 8. ACARA & AGENDA (Mirrors Love Bali "Events": Left Dark Featured + Right 3x2 Grid) -->
-    <section id="acara" class="section section-light">
-      <div class="container">
-        <div class="section-head-center reveal">
-          <span class="section-eyebrow">Kalender Komunitas</span>
-          <h2 class="section-heading">Agenda Budaya &amp; Lingkungan</h2>
-          <p class="section-sub">
-            Ikuti festival seni, aksi bersih pesisir, serta lokakarya keberlanjutan di berbagai kabupaten di Bali.
+        <div class="section-header reveal" data-reveal>
+          <span class="section-kicker">FAKTA &amp; WAWASAN</span>
+          <h2 class="section-title">Tahukah Kamu?</h2>
+          <p class="section-subtitle">
+            Ketuk kartu mana saja untuk membuka fakta mendalam di balik alam dan tradisi Bali.
           </p>
         </div>
 
-        <div class="showcase-split reveal" style="--delay: 0.08s">
-          <div id="featuredEvent" class="featured-card dark-event" data-tilt="subtle">
-            <div class="glare" aria-hidden="true"></div>
-          </div>
-          <div id="eventGrid" class="mini-grid-3x2" role="listbox" aria-label="Pilih agenda acara"></div>
+        <div class="facts-track" data-fact-track id="facts-track">
+          <!-- Diisi otomatis oleh js/data.js -->
         </div>
+
+        <div class="facts-dots" data-fact-dots aria-label="Navigasi fakta Tahukah Kamu"></div>
       </div>
     </section>
 
-    <!-- 9. JURNAL & AKSI NYATA (Mirrors Love Bali "Articles" + Ultra-Clear Mobile Category Glider) -->
-    <section id="jurnal" class="section section-tinted">
+    <!-- ======================================================================
+         JURNAL EDITORIAL (Filter Mobile-First Super Rapi & Jelas)
+         ====================================================================== -->
+    <section id="jurnal" class="section section-alt">
       <div class="container">
-        <div class="journal-layout">
-          <div class="journal-intro reveal">
-            <span class="section-eyebrow">Jurnal &amp; Aksi Nyata</span>
-            <h2 class="section-heading">Baca kisah terbaru menjaga Bali.</h2>
-            <p class="section-text subtle">
-              Kumpulan esai lapangan, liputan pelestarian ruang sakral, warisan budaya, hingga gerakan bebas plastik di berbagai penjuru pulau.
-            </p>
-            <button type="button" class="btn btn-outline-dark magnetic js-reset-journal">
-              <span>Tampilkan Semua</span>
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
-            </button>
-          </div>
+        <div class="section-header reveal" data-reveal>
+          <span class="section-kicker">CATATAN &amp; CERITA</span>
+          <h2 class="section-title">Jurnal JejakLestari</h2>
+          <p class="section-subtitle">
+            Esai ringan seputar ruang sakral, budaya hidup, dan ekosistem Pulau Dewata.
+          </p>
+        </div>
 
-          <div class="journal-main">
-            <!-- Mobile-Proof Category Segmented Control Bar -->
-            <div class="category-bar-shell reveal" style="--delay: 0.06s">
-              <div class="category-scroll-wrap" id="journalScrollWrap">
-                <div class="segmented-control journal-tabs" id="journalTabs" role="tablist" aria-label="Filter kategori jurnal">
-                  <span class="segmented-glider dark" id="journalGlider" aria-hidden="true"></span>
-                  <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-category="Semua">Semua</button>
-                  <button type="button" class="seg-btn" role="tab" aria-selected="false" data-category="Ruang Sakral">Ruang Sakral</button>
-                  <button type="button" class="seg-btn" role="tab" aria-selected="false" data-category="Budaya">Budaya</button>
-                  <button type="button" class="seg-btn" role="tab" aria-selected="false" data-category="Alam & Pesisir">Alam &amp; Pesisir</button>
-                  <button type="button" class="seg-btn" role="tab" aria-selected="false" data-category="Bebas Plastik">Bebas Plastik</button>
-                </div>
-              </div>
-
-              <!-- Active Category Readout (Always visible on mobile so user NEVER loses track) -->
-              <div class="active-category-status" aria-live="polite">
-                <span class="status-pulse" aria-hidden="true"></span>
-                <span>Kategori aktif: <strong id="journalActiveLabel">Semua</strong></span>
-                <span class="status-sep">·</span>
-                <span id="journalCountLabel">Menampilkan 6 jurnal</span>
-              </div>
+        <!-- Bar Kategori Mobile-First dengan Liquid Pill Aktif -->
+        <div
+          class="category-filters reveal"
+          data-reveal
+          data-filter-group="jurnal"
+          data-filter-target="#jurnal-grid"
+        >
+          <div class="filter-bar-shell">
+            <div class="filter-bar" data-filter-bar role="tablist" aria-label="Filter kategori Jurnal">
+              <button type="button" class="filter-btn is-active" data-filter="semua" data-label="Semua" role="tab">Semua</button>
+              <button type="button" class="filter-btn" data-filter="ruang-sakral" data-label="Ruang Sakral" role="tab">Ruang Sakral</button>
+              <button type="button" class="filter-btn" data-filter="budaya" data-label="Budaya" role="tab">Budaya</button>
+              <button type="button" class="filter-btn" data-filter="alam" data-label="Alam" role="tab">Alam</button>
             </div>
-
-            <div id="journalGrid" class="journal-grid" aria-live="polite"></div>
+          </div>
+          <div class="filter-meta-row">
+            <span class="filter-active-indicator" aria-hidden="true"></span>
+            <span class="filter-status-badge" data-filter-status="jurnal">Semua · 6 item</span>
           </div>
         </div>
+
+        <div class="cards-grid journal-grid" id="jurnal-grid" data-filter-items="jurnal">
+          <!-- Diisi otomatis oleh js/data.js -->
+        </div>
+
+        <p class="filter-empty" data-filter-empty hidden>
+          Belum ada jurnal pada kategori ini.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         AKSI NYATA (Filter Mobile-First Super Rapi & Jelas)
+         ====================================================================== -->
+    <section id="aksi-nyata" class="section">
+      <div class="container">
+        <div class="section-header reveal" data-reveal>
+          <span class="section-kicker">LANGKAH BERDAMPAK</span>
+          <h2 class="section-title">Aksi Nyata</h2>
+          <p class="section-subtitle">
+            Langkah sederhana hingga gerakan komunitas yang langsung terasa dampaknya bagi Bali.
+          </p>
+        </div>
+
+        <!-- Bar Kategori Mobile-First dengan Liquid Pill Aktif -->
+        <div
+          class="category-filters reveal"
+          data-reveal
+          data-filter-group="aksi"
+          data-filter-target="#aksi-grid"
+        >
+          <div class="filter-bar-shell">
+            <div class="filter-bar" data-filter-bar role="tablist" aria-label="Filter kategori Aksi Nyata">
+              <button type="button" class="filter-btn is-active" data-filter="semua" data-label="Semua" role="tab">Semua</button>
+              <button type="button" class="filter-btn" data-filter="plastik" data-label="Minim Plastik" role="tab">Minim Plastik</button>
+              <button type="button" class="filter-btn" data-filter="konservasi" data-label="Konservasi" role="tab">Konservasi</button>
+              <button type="button" class="filter-btn" data-filter="komunitas" data-label="Komunitas" role="tab">Komunitas</button>
+            </div>
+          </div>
+          <div class="filter-meta-row">
+            <span class="filter-active-indicator indicator-eco" aria-hidden="true"></span>
+            <span class="filter-status-badge" data-filter-status="aksi">Semua · 6 item</span>
+          </div>
+        </div>
+
+        <div class="cards-grid aksi-grid" id="aksi-grid" data-filter-items="aksi">
+          <!-- Diisi otomatis oleh js/data.js -->
+        </div>
+
+        <p class="filter-empty" data-filter-empty hidden>
+          Belum ada program aksi nyata pada kategori ini.
+        </p>
       </div>
     </section>
   </main>
 
-  <!-- 10. FOOTER (Clean white architectural layout mirroring Love Bali) -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="#hero" class="brand-lockup dark">
-            <span class="brand-badge footer-badge" aria-hidden="true">
-              <svg class="brand-emblem" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs><clipPath id="jlBowlClipFoot"><path d="M13 62C13 91 34 109 60 109C86 109 107 91 107 62Z"/></clipPath></defs>
-                <g clip-path="url(#jlBowlClipFoot)">
-                  <path d="M8 65C26 62 42 66 53 76L44 114H8Z" fill="#0B1E36" />
-                  <path d="M8 72C24 68 41 72 51 82L47 89C37 79 22 76 8 79Z" fill="#1F5F9E" />
-                  <path d="M8 80C23 76 39 80 49 90L46 96C36 86 21 83 8 86Z" fill="#60A5FA" />
-                  <path d="M8 88C22 84 37 88 47 98L43 107C33 96 20 92 8 95Z" fill="#1F5F9E" />
-                  <path d="M112 58C88 57 70 64 59 76C67 79 73 86 73 95C73 103 68 109 62 114H112Z" fill="#1F5F9E" />
-                  <path d="M112 63C90 61 72 67 60 77C68 79 74 83 78 88C84 78 96 72 112 72Z" fill="#0B1E36" />
-                  <path d="M112 70C93 69 78 75 70 86C74 89 77 93 78 98C87 86 98 80 112 80Z" fill="#60A5FA" />
-                  <path d="M112 78C95 77 81 84 74 95C76 101 75 106 72 111L112 111Z" fill="#0B1E36" />
-                  <path d="M58 63C50 69 51 74 61 81C72 89 72 99 56 112L40 112C57 98 59 90 49 82C40 75 43 68 54 63Z" fill="#FFFFFF" />
-                </g>
-                <path d="M40.5 102C39 83 41 64 52 46L57 48C46.5 65 45.5 82 46.8 102Z" fill="#0B1E36" />
-                <g fill="#0B1E36">
-                  <circle cx="51" cy="50" r="2.7"/><circle cx="56" cy="50.5" r="2.6"/><circle cx="53.5" cy="54" r="2.3"/>
-                  <path d="M54 45C46 31 37 22 25 22C34 25 40 31 45 39C35 33 27 32 19 37C31 36 42 40 50 47Z"/>
-                  <path d="M54 45C49 30 50 18 42 12C51 17 56 26 57 38C61 27 68 18 78 14C69 22 63 32 58 45Z"/>
-                  <path d="M56 46C65 34 77 27 92 29C80 31 71 36 62 45C72 41 82 42 90 48C78 46 67 47 58 50Z"/>
-                  <path d="M51 47C39 45 27 49 20 60C30 54 39 51 49 52C38 56 30 62 25 71C36 64 45 58 52 53Z"/>
-                  <path d="M56 49C67 51 74 58 76 70C70 62 64 57 57 54C63 61 65 69 62 77C60 68 57 60 54 53Z"/>
-                </g>
-              </svg>
-            </span>
-            <span class="brand-wordmark">
-              <span class="brand-title">JejakLestari</span>
-              <span class="brand-subtitle">BALI</span>
-            </span>
-          </a>
-          <p class="footer-desc">
-            JejakLestari Bali adalah ruang informasi editorial dan kampanye pariwisata berkelanjutan untuk menjaga alam, budaya, dan kesakralan Pulau Dewata.
-          </p>
-        </div>
-
-        <div class="footer-col">
-          <h4>Jelajahi</h4>
-          <a href="#destinasi">Destinasi Lestari</a>
-          <a href="#panduan-lokasi">Panduan Lokasi</a>
-          <a href="#jelajah-virtual">Jelajah Virtual</a>
-          <a href="#acara">Agenda &amp; Festival</a>
-        </div>
-
-        <div class="footer-col">
-          <h4>Edukasi</h4>
-          <a href="#tahukah-kamu">Tahukah Kamu</a>
-          <a href="#jurnal">Jurnal &amp; Aksi Nyata</a>
-          <button type="button" class="footer-link-btn js-open-ethics">Etika Ruang Sakral</button>
-          <button type="button" class="footer-link-btn js-open-about">Tri Hita Karana</button>
-        </div>
-
-        <div class="footer-col">
-          <h4>Aksi Bersama</h4>
-          <a href="#mitra">Mitra Pelestarian</a>
-          <button type="button" class="footer-link-btn js-open-pledge">Tulis Komitmen</button>
-          <button type="button" class="footer-link-btn js-toast-action" data-msg="Tautan panduan JejakLestari Bali disalin.">Bagikan Panduan</button>
-        </div>
-
-        <div class="footer-seal-col">
-          <div class="seal-card">
-            <span class="seal-tag">Edisi Berkelanjutan</span>
-            <strong>Bali Bersih &amp; Lestari</strong>
-            <small>Kurangi plastik, hormati adat, rawat alam.</small>
-          </div>
-        </div>
+  <!-- ========================================================================
+       FOOTER (4 Kolom Putih Bersih ala lovebali.baliprov.go.id)
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <a href="#beranda" class="brand brand-dark footer-brand">
+          <span class="brand-badge brand-badge-soft">
+            <svg class="brand-logo-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <use href="#jl-logo-mark"></use>
+            </svg>
+          </span>
+          <span class="brand-wordmark">
+            <span class="brand-title">JejakLestari</span>
+            <span class="brand-sub">BALI</span>
+          </span>
+        </a>
+        <p class="footer-desc">
+          JejakLestari Bali adalah ruang informasi dan panduan editorial pariwisata berkelanjutan
+          untuk menjaga alam, adat, dan martabat budaya Pulau Dewata.
+        </p>
+        <p class="footer-copy">© 2026 JejakLestari Bali. Dibuat dengan cinta untuk Bali.</p>
       </div>
 
-      <div class="footer-bottom">
-        <span>Hak Cipta © 2026 <strong class="navy">JejakLestari Bali</strong>. Seluruh hak dilindungi.</span>
-        <span class="footer-note">Dibuat dengan cinta untuk Pulau Bali</span>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Jelajahi</h3>
+        <a href="#beranda">Beranda</a>
+        <a href="#destinasi">Destinasi Lestari</a>
+        <a href="#tahukah-kamu">Tahukah Kamu</a>
+        <a href="#jurnal">Jurnal Editorial</a>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-col-title">Panduan</h3>
+        <a href="#panduan">Infografis &amp; Etika</a>
+        <a href="#aksi-nyata">Aksi Nyata</a>
+        <a href="#pilar">Pilar Lestari</a>
+        <a href="#tentang">Tentang Misi</a>
+      </div>
+
+      <div class="footer-badge-col">
+        <div class="eco-seal-card">
+          <div class="eco-seal-dot" aria-hidden="true"></div>
+          <div>
+            <strong>Gerakan Wisata Bijak</strong>
+            <span>Harmoni Alam · Adat · Manusia</span>
+          </div>
+        </div>
+        <p class="footer-location-note">Gianyar &amp; Seluruh Wilayah Bali, Indonesia</p>
       </div>
     </div>
   </footer>
 
-  <!-- Floating Scroll-to-Top with Circular SVG Progress Ring -->
-  <button id="backToTop" type="button" class="back-to-top" aria-label="Kembali ke atas">
-    <svg class="progress-ring" viewBox="0 0 48 48" aria-hidden="true">
-      <circle class="ring-bg" cx="24" cy="24" r="21" />
-      <circle id="progressRingCircle" class="ring-fill" cx="24" cy="24" r="21" />
-    </svg>
-    <svg class="arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 19V5M6 11l6-6 6 6" />
+  <!-- Modal / Apple Sheet Detail Artikel, Destinasi & Panduan -->
+  <div class="jl-modal" id="jl-modal" data-modal aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <button type="button" class="modal-close-btn" data-modal-close aria-label="Tutup jendela">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="modal-media-wrap">
+        <img data-modal-img src="" alt="" hidden />
+      </div>
+      <div class="modal-content">
+        <span class="modal-tag" data-modal-tag>JejakLestari Bali</span>
+        <h3 class="modal-title" data-modal-title>Judul</h3>
+        <p class="modal-body" data-modal-body></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" data-modal-close>Mengerti, Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tombol Back-to-Top Mengambang (Ala Love Bali kanan bawah) -->
+  <button type="button" class="back-to-top" data-back-to-top aria-label="Kembali ke atas">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </button>
 
-  <!-- iOS Sheet Detail Modal (Tahukah Kamu, Destinasi, Jurnal, Acara, Etika) -->
-  <div id="detailSheet" class="sheet-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sheetHeading">
-    <div id="sheetBackdrop" class="sheet-backdrop"></div>
-    <div id="sheetCard" class="sheet-card">
-      <div id="sheetHandle" class="sheet-handle-area" aria-hidden="true">
-        <span class="sheet-handle"></span>
-      </div>
-      <button id="sheetClose" type="button" class="sheet-close" aria-label="Tutup detail">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-      <div id="sheetBody" class="sheet-body"></div>
-    </div>
-  </div>
-
-  <!-- Commitment / Pledge Modal -->
-  <div id="pledgeModal" class="sheet-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pledgeHeading">
-    <div id="pledgeBackdrop" class="sheet-backdrop"></div>
-    <div class="sheet-card pledge-card">
-      <button id="pledgeClose" type="button" class="sheet-close" aria-label="Tutup formulir">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-      <div class="pledge-body">
-        <span class="section-eyebrow">Aksi Nyata</span>
-        <h3 id="pledgeHeading" class="sheet-title">Tulis Komitmen Lestari</h3>
-        <p class="sheet-subtitle">Pilih kebiasaan sederhana yang siap kamu lakukan saat menjelajahi Bali.</p>
-
-        <form id="pledgeForm" class="pledge-form">
-          <label class="field-label">
-            <span>Nama panggilan / komunitas</span>
-            <input type="text" id="pledgeName" class="field-input" placeholder="Mis. Made, Raka, atau Tim Jelajah" required />
-          </label>
-
-          <div class="field-label">
-            <span>Pilih komitmen saya:</span>
-            <div class="pledge-chips">
-              <label class="pledge-chip"><input type="checkbox" checked /> <span>Bawa tumbler sendiri</span></label>
-              <label class="pledge-chip"><input type="checkbox" checked /> <span>Hormati area suci pura</span></label>
-              <label class="pledge-chip"><input type="checkbox" /> <span>Pilah sampah organik</span></label>
-              <label class="pledge-chip"><input type="checkbox" /> <span>Dukung produk lokal</span></label>
-            </div>
-          </div>
-
-          <button type="submit" class="btn btn-navy full magnetic">Kirim Komitmen Saya</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- macOS Spotlight Quick Search Modal (Cmd+K / Ctrl+K) -->
-  <div id="spotlightModal" class="spotlight-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Pencarian cepat JejakLestari">
-    <div class="spotlight-backdrop" id="spotlightBackdrop"></div>
-    <div class="spotlight-panel">
-      <div class="spotlight-input-row">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="spotlightInput" type="text" placeholder="Cari destinasi, ruang sakral, tahukah kamu, atau jurnal…" autocomplete="off" />
-        <button id="spotlightClose" type="button" class="esc-badge">ESC</button>
-      </div>
-      <div id="spotlightResults" class="spotlight-results"></div>
-    </div>
-  </div>
-
+  <!-- Urutan wajib: data.js dulu, lalu script.js -->
   <script src="js/data.js"></script>
   <script src="js/script.js"></script>
 </body>

@@ -1,509 +1,715 @@
-/* ==========================================================================
-   JejakLestari Bali — Data Konten & Generator Ilustrasi Fallback SVG
-   Tip: Jika ingin memakai foto asli/lokal, cukup ganti properti `image`
-   dengan path lokal ("images/nama-file.jpg") atau URL foto asli Anda.
-   Jika file foto belum ada, fallback ilustrasi Bali otomatis tampil rapi.
-   ========================================================================== */
+/**
+ * ============================================================================
+ * JejakLestari Bali — js/data.js
+ * Sumber konten terpusat + auto-render ke index.html sebelum script.js aktif
+ *
+ * Tips: Untuk mengganti ilustrasi dengan foto asli, cukup isi properti
+ * `imgUrl` pada objek data di bawah (contoh: imgUrl: 'assets/jatiluwih.jpg').
+ * ============================================================================
+ */
+(() => {
+  'use strict';
 
-(function () {
-  function svgToDataUri(svg) {
-    return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-  }
+  /**
+   * Generator ilustrasi lanskap Bali berbasis SVG agar tampilan langsung
+   * tajam tanpa risiko gambar pecah saat dijalankan secara lokal.
+   */
+  function makeBaliScene({ top, mid, bottom, sun, accent, mode = 'terrace' }) {
+    let detail = '';
 
-  // Generator visual lanskap Bali beresolusi tajam sebagai fallback anti-pecah
-  function createBaliArt(opts) {
-    const {
-      skyTop = "#0B1E36",
-      skyMid = "#1F5F9E",
-      skyBot = "#60A5FA",
-      hill1 = "#163B32",
-      hill2 = "#1F4F42",
-      hill3 = "#0E2925",
-      sun = "#FDE68A",
-      motif = "terrace",
-    } = opts;
-
-    let shape = "";
-    if (motif === "terrace") {
-      shape = `
-        <path d="M0 390 Q240 310 480 370 T960 330 L960 600 L0 600 Z" fill="${hill1}" />
-        <path d="M0 430 Q260 355 520 420 T960 390 L960 600 L0 600 Z" fill="${hill2}" />
-        <path d="M0 465 Q240 410 500 465 T960 440 L960 600 L0 600 Z" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" />
-        <path d="M0 505 Q280 445 540 510 T960 485 L960 600 L0 600 Z" fill="${hill3}" />
-        <path d="M0 538 Q260 492 520 542 T960 520 L960 600 L0 600 Z" fill="none" stroke="rgba(147,197,253,0.28)" stroke-width="2" />
+    if (mode === 'terrace') {
+      detail = `
+        <circle cx="960" cy="210" r="95" fill="${sun}" opacity="0.55"/>
+        <path d="M0 370 Q320 290 660 365 T1280 330 L1280 720 L0 720Z" fill="${mid}" opacity="0.88"/>
+        <path d="M0 440 Q280 365 620 440 T1280 410 L1280 720 L0 720Z" fill="${bottom}" opacity="0.92"/>
+        <path d="M0 515 Q340 435 720 520 T1280 490 L1280 720 L0 720Z" fill="${accent}" opacity="0.72"/>
+        <path d="M0 595 Q360 525 760 600 T1280 570 L1280 720 L0 720Z" fill="#071526" opacity="0.55"/>
+        <path d="M520 410 C490 485 655 520 565 615 C525 655 565 695 605 720 L660 720 C600 665 685 615 595 545 C540 500 575 450 560 410Z" fill="${sun}" opacity="0.18"/>
       `;
-    } else if (motif === "temple") {
-      shape = `
-        <path d="M0 420 Q480 360 960 420 L960 600 L0 600 Z" fill="${hill3}" />
-        <g fill="#081525" opacity="0.92">
-          <rect x="405" y="340" width="38" height="90" rx="2"/>
-          <polygon points="396,342 424,295 452,342"/>
-          <polygon points="402,310 424,268 446,310"/>
-          <polygon points="408,282 424,242 440,282"/>
-          <rect x="520" y="310" width="46" height="120" rx="2"/>
-          <polygon points="508,312 543,258 578,312"/>
-          <polygon points="516,274 543,222 570,274"/>
-          <polygon points="524,240 543,190 562,240"/>
-          <polygon points="532,208 543,164 554,208"/>
-        </g>
-        <path d="M0 450 Q240 430 480 455 T960 445 L960 600 L0 600 Z" fill="rgba(11,30,54,0.88)" />
-        <ellipse cx="520" cy="485" rx="260" ry="18" fill="rgba(96,165,250,0.2)" />
+    } else if (mode === 'temple') {
+      detail = `
+        <circle cx="640" cy="220" r="145" fill="${sun}" opacity="0.38"/>
+        <path d="M0 450 Q310 385 640 430 T1280 400 L1280 720 L0 720Z" fill="${mid}" opacity="0.86"/>
+        <rect x="605" y="255" width="70" height="190" fill="#091523" opacity="0.88"/>
+        <polygon points="590,260 640,210 690,260" fill="#091523" opacity="0.9"/>
+        <polygon points="598,300 640,260 682,300" fill="#091523" opacity="0.9"/>
+        <polygon points="602,340 640,305 678,340" fill="#091523" opacity="0.9"/>
+        <polygon points="485,335 515,280 545,335" fill="#091523" opacity="0.72"/>
+        <rect x="498" y="335" width="34" height="120" fill="#091523" opacity="0.72"/>
+        <path d="M0 510 Q320 485 640 515 T1280 495 L1280 720 L0 720Z" fill="${bottom}" opacity="0.85"/>
+        <path d="M0 590 Q340 565 640 595 T1280 580 L1280 720 L0 720Z" fill="${accent}" opacity="0.4"/>
       `;
-    } else if (motif === "coast") {
-      shape = `
-        <path d="M0 360 Q210 270 390 365 L0 420 Z" fill="#0F2942" />
-        <path d="M960 320 Q740 245 590 375 L960 420 Z" fill="#0B2238" />
-        <rect x="0" y="395" width="960" height="205" fill="#134572" />
-        <path d="M0 435 Q240 408 480 438 T960 430" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" />
-        <path d="M0 475 Q260 448 520 480 T960 470" fill="none" stroke="rgba(147,197,253,0.42)" stroke-width="2.5" />
-        <path d="M0 520 Q200 490 460 525 T960 510 L960 600 L0 600 Z" fill="#0B1E36" />
-      `;
-    } else if (motif === "volcano") {
-      shape = `
-        <polygon points="180,450 470,190 790,450" fill="#122B46" />
-        <polygon points="470,190 610,450 790,450" fill="#0B1E36" opacity="0.65" />
-        <path d="M0 425 Q240 370 480 425 T960 395 L960 600 L0 600 Z" fill="#0D2832" />
-        <path d="M0 485 Q300 440 600 495 T960 470 L960 600 L0 600 Z" fill="#081A22" />
+    } else if (mode === 'coast') {
+      detail = `
+        <circle cx="910" cy="185" r="110" fill="${sun}" opacity="0.5"/>
+        <path d="M0 420 Q420 405 840 425 T1280 415 L1280 720 L0 720Z" fill="${mid}"/>
+        <path d="M0 475 Q300 320 480 490 Q535 540 430 620 L0 620Z" fill="${bottom}"/>
+        <path d="M980 490 Q1080 330 1280 390 L1280 720 L910 720Z" fill="#081b2f" opacity="0.85"/>
+        <path d="M0 545 Q310 515 640 555 T1280 540 L1280 720 L0 720Z" fill="${accent}" opacity="0.55"/>
+        <path d="M0 610 Q320 585 640 620 T1280 600 L1280 720 L0 720Z" fill="#051324" opacity="0.62"/>
       `;
     } else {
-      shape = `
-        <path d="M0 365 Q240 280 480 355 T960 315 L960 600 L0 600 Z" fill="${hill1}" />
-        <path d="M445 250 L495 250 L540 520 L400 520 Z" fill="rgba(186,230,253,0.65)" />
-        <path d="M458 250 L482 250 L515 520 L425 520 Z" fill="rgba(255,255,255,0.55)" />
-        <path d="M0 450 Q260 400 480 470 T960 430 L960 600 L0 600 Z" fill="${hill3}" />
-        <ellipse cx="470" cy="522" rx="180" ry="26" fill="rgba(147,197,253,0.28)" />
+      detail = `
+        <circle cx="320" cy="210" r="120" fill="${sun}" opacity="0.45"/>
+        <path d="M0 390 L220 280 L430 370 L680 250 L920 355 L1120 285 L1280 355 L1280 720 L0 720Z" fill="${mid}" opacity="0.72"/>
+        <path d="M0 480 Q320 410 680 485 T1280 455 L1280 720 L0 720Z" fill="${bottom}" opacity="0.9"/>
+        <path d="M0 570 Q340 515 740 575 T1280 545 L1280 720 L0 720Z" fill="${accent}" opacity="0.6"/>
       `;
     }
 
-    return svgToDataUri(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice">
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${skyTop}"/>
-            <stop offset="56%" stop-color="${skyMid}"/>
-            <stop offset="100%" stop-color="${skyBot}"/>
+            <stop offset="0%" stop-color="${top}"/>
+            <stop offset="65%" stop-color="${mid}"/>
+            <stop offset="100%" stop-color="${bottom}"/>
           </linearGradient>
-          <radialGradient id="glow" cx="68%" cy="32%" r="36%">
-            <stop offset="0%" stop-color="${sun}" stop-opacity="0.72"/>
-            <stop offset="100%" stop-color="${sun}" stop-opacity="0"/>
-          </radialGradient>
         </defs>
-        <rect width="960" height="600" fill="url(#sky)"/>
-        <rect width="960" height="600" fill="url(#glow)"/>
-        <circle cx="660" cy="185" r="56" fill="${sun}" opacity="0.22"/>
-        ${shape}
+        <rect width="1280" height="720" fill="url(#sky)"/>
+        ${detail}
       </svg>
-    `);
+    `.trim();
+
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   }
 
-  window.JEJAK_FALLBACKS = {
-    jatiluwih: createBaliArt({ skyTop: "#0F2A2E", skyMid: "#1B4D3E", skyBot: "#4A8B71", hill1: "#143D30", hill2: "#1D5642", hill3: "#0A241C", sun: "#FEF08A", motif: "terrace" }),
-    ulundanu: createBaliArt({ skyTop: "#0B1E36", skyMid: "#1F5F9E", skyBot: "#60A5FA", hill3: "#0F2F42", sun: "#FDE68A", motif: "temple" }),
-    pandawa: createBaliArt({ skyTop: "#0A2440", skyMid: "#166296", skyBot: "#7DD3FC", sun: "#FDE68A", motif: "coast" }),
-    agung: createBaliArt({ skyTop: "#0B1E36", skyMid: "#2A4E7A", skyBot: "#85B7E8", sun: "#FDBA74", motif: "volcano" }),
-    sekumpul: createBaliArt({ skyTop: "#0A2622", skyMid: "#184F41", skyBot: "#4E8E78", hill1: "#123C32", hill3: "#09211B", sun: "#E0F2FE", motif: "waterfall" }),
-    tirta: createBaliArt({ skyTop: "#112842", skyMid: "#1F5F9E", skyBot: "#6CA6CD", hill3: "#123338", sun: "#FDE68A", motif: "temple" }),
-    penida: createBaliArt({ skyTop: "#081C30", skyMid: "#11517D", skyBot: "#4EA8DE", sun: "#FDE68A", motif: "coast" }),
-    culture: createBaliArt({ skyTop: "#1F1D36", skyMid: "#3E3C66", skyBot: "#6F88B8", hill3: "#141A2E", sun: "#FCD34D", motif: "temple" }),
-    plastic: createBaliArt({ skyTop: "#0B1E36", skyMid: "#1A567C", skyBot: "#38BDF8", sun: "#BAE6FD", motif: "coast" }),
-    ubud: createBaliArt({ skyTop: "#0C2B27", skyMid: "#1B4D3E", skyBot: "#5CA384", hill1: "#143D32", hill2: "#21614E", hill3: "#0B261E", sun: "#FEF08A", motif: "terrace" }),
-  };
+  const getImg = (item) => item.imgUrl || makeBaliScene(item.scene);
 
-  window.JEJAK_DATA = {
-    aboutImage: "assets/images/ulundanu.jpg",
-    aboutFallback: "ulundanu",
-
+  /* ==========================================================================
+   * DATA UTAMA WEBSITE
+   * ========================================================================== */
+  const DATA = {
     heroSlides: [
       {
-        eyebrow: "SUBAK JATILUWIH, TABANAN",
-        title: "JejakLestari",
-        italic: "Bali",
-        desc: "Infografis dan panduan editorial pariwisata berkelanjutan di Bali—menjaga kesakralan budaya, mengurangi plastik sekali pakai, dan merawat lanskap alam pulau.",
-        ctaPrimary: { label: "Lihat Infografis", href: "#tahukah-kamu" },
-        ctaSecondary: { label: "Jelajahi Lokasi", href: "#destinasi" },
-        image: "assets/images/jatiluwih.jpg",
-        fallback: "jatiluwih",
+        eyebrow: 'SUBAK JATILUWIH, TABANAN',
+        title: 'JejakLestari<br><em>Bali</em>',
+        desc: 'Infografis dan panduan editorial pariwisata berkelanjutan di Bali—menjaga kesakralan budaya, mengurangi plastik sekali pakai, dan merawat lanskap alam pulau.',
+        alt: 'Terasering hijau Subak Jatiluwih Tabanan di pagi hari',
+        imgUrl: '',
+        scene: { top: '#132a3e', mid: '#1f4e4d', bottom: '#17382e', sun: '#dcefd9', accent: '#245845', mode: 'terrace' },
       },
       {
-        eyebrow: "DANAU BERATAN, BEDUGUL",
-        title: "Menjaga",
-        italic: "Ruang Sakral",
-        desc: "Menghormati tata krama berpura, batas kawasan suci, dan ritual adat menjadikan setiap kunjungan penuh makna serta selaras dengan kearifan Tri Hita Karana.",
-        ctaPrimary: { label: "Baca Etika Pura", href: "#panduan-lokasi" },
-        ctaSecondary: { label: "Lihat Jurnal", href: "#jurnal" },
-        image: "assets/images/ulundanu.jpg",
-        fallback: "ulundanu",
+        eyebrow: 'DANAU BERATAN, BEDUGUL',
+        title: 'Merawat<br><em>Kesakralan</em>',
+        desc: 'Setiap pura, mata air, dan ritual harian di Bali adalah warisan hidup yang perlu dihormati dengan sikap tenang, pakaian sopan, dan kesadaran penuh.',
+        alt: 'Pura tepi danau di kawasan dataran tinggi Bedugul Bali',
+        imgUrl: '',
+        scene: { top: '#0e2442', mid: '#1f4e78', bottom: '#102d47', sun: '#fde68a', accent: '#60a5fa', mode: 'temple' },
       },
       {
-        eyebrow: "PESISIR SELATAN, BADUNG",
-        title: "Laut Bersih",
-        italic: "Tanpa Plastik",
-        desc: "Satu botol minum isi ulang dan tas belanja kain membantu mengurangi sampah plastik sekali pakai di pantai, sungai, hingga jalur pendakian Pulau Dewata.",
-        ctaPrimary: { label: "Cek Tahukah Kamu", href: "#tahukah-kamu" },
-        ctaSecondary: { label: "Aksi Bersama", href: "#mitra" },
-        image: "assets/images/pandawa.jpg",
-        fallback: "pandawa",
+        eyebrow: 'KELINGKING, NUSA PENIDA',
+        title: 'Pesisir &amp;<br><em>Laut Biru</em>',
+        desc: 'Dari tebing kapur hingga terumbu karang, bantu jaga pantai bebas sampah plastik dan gunakan tabir surya ramah karang saat menjelajah.',
+        alt: 'Tebing pesisir dan perairan biru Nusa Penida Bali',
+        imgUrl: '',
+        scene: { top: '#0c355c', mid: '#1b649c', bottom: '#134066', sun: '#bae6fd', accent: '#38bdf8', mode: 'coast' },
       },
       {
-        eyebrow: "KINTAMANI & GUNUNG AGUNG",
-        title: "Harmoni",
-        italic: "Hulu ke Hilir",
-        desc: "Hutan pegunungan menjaga mata air bagi sawah subak dan laut biru di pesisir selatan. Mari tetap berjalan di jalur resmi dan jaga keheningan alam.",
-        ctaPrimary: { label: "Jelajah 360°", href: "#jelajah-virtual" },
-        ctaSecondary: { label: "Agenda Lestari", href: "#acara" },
-        image: "assets/images/agung.jpg",
-        fallback: "agung",
+        eyebrow: 'PEGUNUNGAN KINTAMANI, BANGLI',
+        title: 'Harmoni<br><em>Alam Pulau</em>',
+        desc: 'Menghirup sejuknya kabut vulkanik sambil mendukung produk kopi lokal dan usaha keluarga di desa sekitar kawasan geopark.',
+        alt: 'Kabut fajar pegunungan vulkanik Kintamani Bangli',
+        imgUrl: '',
+        scene: { top: '#1d2b44', mid: '#3b4f6e', bottom: '#1c2b3d', sun: '#fcd34d', accent: '#4b6587', mode: 'mountain' },
       },
       {
-        eyebrow: "SAWAN, BULELENG",
-        title: "Warisan",
-        italic: "Untuk Esok",
-        desc: "Dukung usaha warga lokal, hormati kearifan desa adat, dan jadilah pelancong yang meninggalkan kenangan indah tanpa merusak ekosistem.",
-        ctaPrimary: { label: "Ikut Komitmen", href: "#mitra" },
-        ctaSecondary: { label: "Semua Destinasi", href: "#destinasi" },
-        image: "assets/images/sekumpul.jpg",
-        fallback: "sekumpul",
+        eyebrow: 'TEGALLALANG, GIANYAR',
+        title: 'Lestari<br><em>Selamanya</em>',
+        desc: 'Jejak perjalanan terbaik adalah yang membuat alam tetap hijau, tradisi tetap dihargai, dan warga lokal merasa bangga menerima setiap tamu.',
+        alt: 'Lembah sawah berundak Tegallalang Gianyar Bali',
+        imgUrl: '',
+        scene: { top: '#0f2d38', mid: '#1e5b52', bottom: '#133d34', sun: '#a7f3d0', accent: '#2c7865', mode: 'terrace' },
+      },
+    ],
+
+    ecoRoles: {
+      wisatawan: {
+        metric: '0',
+        sub: 'plastik sekali pakai per perjalanan',
+        tip: 'Bawa botol isi ulang, tas kain, dan kenakan pakaian sopan saat memasuki kawasan pura maupun desa adat.',
+      },
+      komunitas: {
+        metric: '100%',
+        sub: 'kolaborasi bersama penggerak lokal',
+        tip: 'Hubungkan penginapan, pemandu, dan UMKM lokal untuk memperkuat ekonomi warga serta edukasi lingkungan.',
+      },
+    },
+
+    introImage: {
+      alt: 'Siluet pura dan perbukitan hijau Bali yang tenang',
+      imgUrl: '',
+      scene: { top: '#102a46', mid: '#1e4d6b', bottom: '#0f293b', sun: '#fef08a', accent: '#3c78a8', mode: 'temple' },
+    },
+
+    pillars: [
+      {
+        icon: '🌿',
+        title: 'Palemahan (Alam)',
+        desc: 'Merawat ekosistem hutan, terasering subak, sungai, hingga terumbu karang dari limbah sekali pakai.',
+      },
+      {
+        icon: '🛕',
+        title: 'Parahyangan (Sakral)',
+        desc: 'Menghormati tata krama berpakaian, batas ruang suci, dan ketenangan saat upacara adat berlangsung.',
+      },
+      {
+        icon: '🤝',
+        title: 'Pawongan (Warga)',
+        desc: 'Mengutamakan kuliner, penginapan, dan karya pengrajin lokal agar manfaat wisata kembali ke desa.',
+      },
+      {
+        icon: '🧭',
+        title: 'Edukasi Visual',
+        desc: 'Menyajikan panduan praktis berbentuk infografis dan esai ringkas yang mudah dipahami siapa saja.',
       },
     ],
 
     destinations: [
       {
-        id: "dest-pandawa",
-        tag: "Destinasi",
-        title: "Pantai Pandawa",
-        location: "Kabupaten Badung",
-        image: "assets/images/pandawa.jpg",
-        fallback: "pandawa",
-        excerpt: "Berada di balik tebing kapur yang megah di Desa Kutuh, Pantai Pandawa kini menjadi contoh pengelolaan kawasan pesisir yang tertata dan semakin peduli terhadap kebersihan laut.",
-        full: "Pantai Pandawa dulunya tersembunyi di balik perbukitan kapur selatan Bali. Kini kawasan ini tidak hanya menampilkan pasir putih dan perairan biru jernih, tetapi juga upaya kolektif desa adat menjaga kebersihan pantai dari plastik sekali pakai serta mendukung petani rumput laut setempat.",
-        tips: [
-          "Gunakan tabir surya ramah terumbu karang (reef-safe).",
-          "Bawa kembali botol minuman atau isi ulang di titik air minum.",
-          "Buang sampah pada tempat terpilah organik & anorganik.",
-        ],
+        title: 'Subak Jatiluwih',
+        tag: 'Warisan UNESCO',
+        location: 'Kabupaten Tabanan',
+        desc: 'Sistem irigasi tradisional Subak yang menjaga kesuburan ratusan hektar sawah berundak di lereng Gunung Batukaru. Ikuti jalur setapak yang tersedia agar tanggul sawah tetap utuh.',
+        detail: 'Subak Jatiluwih adalah contoh nyata filosofi Tri Hita Karana dalam pertanian Bali.\n\nTips Lestari:\n• Tetap berjalan di pematang jalur resmi tanpa menginjak tanaman padi.\n• Kunjungi pagi hari untuk suasana sejuk dan cahaya terbaik.\n• Singgah di warung warga lokal untuk menikmati beras merah asli Jatiluwih.',
+        imgUrl: '',
+        scene: { top: '#12313b', mid: '#1f6150', bottom: '#154236', sun: '#bbf7d0', accent: '#2e7d5d', mode: 'terrace' },
       },
       {
-        id: "dest-jatiluwih",
-        tag: "Warisan Dunia",
-        title: "Subak Jatiluwih",
-        location: "Penebel, Tabanan",
-        image: "assets/images/jatiluwih.jpg",
-        fallback: "jatiluwih",
-        excerpt: "Hamparan sawah terasering seluas ratusan hektare yang menerapkan sistem irigasi tradisional Subak berlandaskan filosofi Tri Hita Karana.",
-        full: "Diakui UNESCO sebagai Warisan Budaya Dunia, Subak Jatiluwih menunjukkan bagaimana masyarakat Bali mengelola air bersama secara adil selama berabad-abad. Menghormati jalur pematang sawah membantu menjaga hasil panen petani lokal.",
-        tips: [
-          "Selalu berjalan di jalur trekking resmi, hindari menginjak tanaman padi.",
-          "Jaga volume suara agar ketenangan desa tetap terjaga.",
-          "Belilah beras organik atau produk langsung dari petani lokal.",
-        ],
+        title: 'Danau Beratan',
+        tag: 'Kawasan Sakral',
+        location: 'Kabupaten Tabanan',
+        desc: 'Danau dataran tinggi yang tenang dengan Pura Ulun Danu sebagai pusat pemujaan Dewi Danu. Jagalah kebersihan tepian air dan volume suara selama berada di kompleks pura.',
+        detail: 'Kawasan danau ini menjadi sumber kehidupan pertanian bagi wilayah tengah dan selatan Bali.\n\nTips Lestari:\n• Kenakan kain kamen dan selendang bila memasuki area persembahyangan.\n• Hindari menerbangkan drone tanpa izin pengelola adat setempat.\n• Bawa pulang kembali seluruh sampah pribadi.',
+        imgUrl: '',
+        scene: { top: '#0c213c', mid: '#1f4e7d', bottom: '#0f2d4b', sun: '#fde68a', accent: '#60a5fa', mode: 'temple' },
       },
       {
-        id: "dest-penida",
-        tag: "Alam & Pesisir",
-        title: "Nusa Penida",
-        location: "Klungkung, Bali",
-        image: "assets/images/penida.jpg",
-        fallback: "penida",
-        excerpt: "Pulau eksotis dengan tebing karang curam dan perairan kaya biodiversitas laut yang kini aktif mengembangkan pariwisata bertanggung jawab.",
-        full: "Nusa Penida menjadi rumah bagi ikan pari manta dan ekosistem terumbu karang yang sensitif. Pembatasan jangkar kapal di area snorkeling serta pengurangan plastik membantu mempertahankan keindahan lautnya.",
-        tips: [
-          "Jangan menyentuh, menginjak, atau berdiri di atas terumbu karang.",
-          "Jaga jarak aman saat berenang bersama biota laut.",
-          "Ikuti batas aman pagar tebing demi keselamatan pribadi.",
-        ],
+        title: 'Pantai Kelingking',
+        tag: 'Konservasi Pesisir',
+        location: 'Nusa Penida, Klungkung',
+        desc: 'Panorama tebing kapur ikonik dengan arus samudra yang kuat. Utamakan keselamatan di batas pagar, tidak membuang botol di jalur turun, dan pakai sunscreen reef-safe.',
+        detail: 'Keindahan pesisir Nusa Penida sangat bergantung pada kebersihan pantai dan kesehatan terumbu karang di sekitarnya.\n\nTips Lestari:\n• Patuhi rambu batas aman tebing dan jalur turun.\n• Gunakan botol minum isi ulang sebelum memulai trekking.\n• Pilih tabir surya bebas oxybenzone agar aman bagi karang.',
+        imgUrl: '',
+        scene: { top: '#083358', mid: '#16689e', bottom: '#0f3f63', sun: '#bae6fd', accent: '#38bdf8', mode: 'coast' },
       },
       {
-        id: "dest-ulundanu",
-        tag: "Ruang Sakral",
-        title: "Pura Ulun Danu Beratan",
-        location: "Bedugul, Tabanan",
-        image: "assets/images/ulundanu.jpg",
-        fallback: "ulundanu",
-        excerpt: "Pura ikonik di tepi Danau Beratan tempat umat menghaturkan syukur atas keseimbangan sumber air bagi seluruh Bali.",
-        full: "Pura Ulun Danu Beratan adalah simbol hubungan erat antara spiritualitas, air, dan pertanian Bali. Saat berkunjung, busana yang sopan dan sikap tenang adalah bentuk penghormatan utama terhadap ruang sakral.",
-        tips: [
-          "Gunakan pakaian sopan serta kain kamen/selendang saat memasuki area suci.",
-          "Jangan menaiki pelinggih atau menghalangi umat yang sembahyang.",
-          "Jaga area tepi danau bebas dari tisu maupun bungkus makanan.",
-        ],
+        title: 'Penglipuran',
+        tag: 'Desa Adat',
+        location: 'Kabupaten Bangli',
+        desc: 'Desa adat bersih dengan tata ruang tradisional Bali Aga dan hutan bambu lestari di bagian utara. Hormati area pekarangan pribadi warga dengan meminta izin sebelum memotret.',
+        detail: 'Penglipuran membuktikan bahwa kebersihan, kerapian tata ruang, dan nilai adat mampu berjalan selaras dengan pariwisata.\n\nTips Lestari:\n• Jaga ketenangan saat melintas di depan rumah warga.\n• Buang sampah sesuai kategori organik dan anorganik.\n• Nikmati minuman tradisional loloh cemcem di rumah warga.',
+        imgUrl: '',
+        scene: { top: '#14332a', mid: '#235e4a', bottom: '#113026', sun: '#d9f99d', accent: '#3d8b6f', mode: 'mountain' },
       },
       {
-        id: "dest-sekumpul",
-        tag: "Alam",
-        title: "Air Terjun Sekumpul",
-        location: "Sawan, Buleleng",
-        image: "assets/images/sekumpul.jpg",
-        fallback: "sekumpul",
-        excerpt: "Gugusan tujuh air terjun yang tersembunyi di tengah hutan tropis asri Bali Utara dengan udara sejuk dan suara alam murni.",
-        full: "Untuk mencapai Air Terjun Sekumpul, pengunjung menuruni jalur hijau melintasi sungai kecil. Menggunakan pemandu lokal sekaligus mendukung ekonomi desa dan menjaga keamanan trekking.",
-        tips: [
-          "Kenakan alas kaki antiselip dan patuhi arahan pemandu lokal.",
-          "Hindari penggunaan sabun atau sampo di aliran sungai alami.",
-          "Bawa tas kecil untuk menyimpan sampah pribadi hingga kembali ke atas.",
-        ],
+        title: 'Tirta Empul',
+        tag: 'Mata Air Suci',
+        location: 'Kabupaten Gianyar',
+        desc: 'Pura pemandian suci yang menjadi lokasi melukat umat Hindu Bali. Patuhi urutan pancuran, gunakan kain khusus melukat, serta hindari penggunaan sabun atau sampo di kolam.',
+        detail: 'Air suci Tirta Empul mengalir sejak abad ke-10 dan sangat dijaga kemurniannya.\n\nTips Lestari:\n• Ikuti tata cara melukat dengan pendamping atau panduan resmi.\n• Jangan menggunakan bahan kimia tubuh di area mata air.\n• Hormati warga yang sedang khusyuk berdoa.',
+        imgUrl: '',
+        scene: { top: '#12273f', mid: '#224a70', bottom: '#10273e', sun: '#e0f2fe', accent: '#4a85bf', mode: 'temple' },
       },
       {
-        id: "dest-tirta",
-        tag: "Budaya",
-        title: "Tirta Gangga",
-        location: "Abang, Karangasem",
-        image: "assets/images/tirta.jpg",
-        fallback: "tirta",
-        excerpt: "Taman air bersejarah peninggalan Kerajaan Karangasem yang memadukan arsitektur taman Bali, kolam mata air jernih, dan batu pijakan ikonik.",
-        full: "Tirta Gangga memancarkan ketenangan taman air klasik di kaki timur Gunung Agung. Sumber air alaminya masih dimanfaatkan warga sekitar, sehingga kebersihan kolam dan taman sangat dijaga bersama.",
-        tips: [
-          "Jangan membuang koin atau benda asing ke dalam kolam.",
-          "Berilah jalan bergantian saat berfoto di pijakan batu kolam.",
-          "Dukung warung dan pengrajin lokal di area pintu keluar.",
-        ],
+        title: 'Gunung Batur',
+        tag: 'Geopark Alam',
+        location: 'Kintamani, Bangli',
+        desc: 'Kaldera vulkanik aktif yang memukau saat matahari terbit. Gunakan jasa pemandu lokal resmi, tetap berada di jalur pendakian aman, dan bawa turun seluruh bungkus makanan.',
+        detail: 'Pendakian Batur mendukung ekonomi warga lokal di sekitar kaldera sekaligus menguji disiplin jejak bersih pendaki.\n\nTips Lestari:\n• Gunakan pemandu resmi dari asosiasi desa setempat.\n• Bawa headlamp, jaket, dan kantong sampah pribadi.\n• Jangan memberi makan satwa liar di puncak dengan plastik.',
+        imgUrl: '',
+        scene: { top: '#1d2b45', mid: '#415578', bottom: '#192638', sun: '#fcd34d', accent: '#6279a3', mode: 'mountain' },
       },
     ],
 
-    guideLocations: [
-      { id: "loc-ubud", name: "Ubud", region: "Gianyar", image: "assets/images/ubud.jpg", fallback: "ubud", note: "Pusat seni, jalur jalan kaki hijau, dan puluhan pura desa yang aktif digunakan beribadah setiap hari." },
-      { id: "loc-jatiluwih", name: "Jatiluwih", region: "Tabanan", image: "assets/images/jatiluwih.jpg", fallback: "jatiluwih", note: "Patuhi batas jalur setapak sawah agar sistem pengairan tradisional subak tidak rusak." },
-      { id: "loc-pandawa", name: "Uluwatu", region: "Badung", image: "assets/images/pandawa.jpg", fallback: "pandawa", note: "Jaga barang bawaan di dekat habitat satwa lokal dan hormati ketenangan saat matahari terbenam." },
-      { id: "loc-sekumpul", name: "Munduk", region: "Buleleng", image: "assets/images/sekumpul.jpg", fallback: "sekumpul", note: "Kawasan hulu sejuk di Bali Utara—bawa botol isi ulang dan kurangi penggunaan kendaraan berlebih." },
-      { id: "loc-penida", name: "Nusa Penida", region: "Klungkung", image: "assets/images/penida.jpg", fallback: "penida", note: "Pulau dengan ekosistem terumbu karang rentan. Gunakan sunscreen aman untuk laut." },
-      { id: "loc-tirta", name: "Amed", region: "Karangasem", image: "assets/images/tirta.jpg", fallback: "tirta", note: "Surga penyelaman pesisir timur. Hormati tradisi nelayan lokal dan batas area melasti." },
-    ],
+    ethicsCallout: {
+      title: 'Tiga Prinsip Sederhana Sebelum Melangkah',
+      desc: 'Tidak perlu perubahan besar untuk mulai berwisata secara bertanggung jawab. Cukup pegang prinsip inti agar setiap tempat yang kamu kunjungi tetap sama indahnya bagi generasi berikutnya.',
+      pills: ['Hormati Ruang Sakral', 'Tanpa Plastik Sekali Pakai', 'Dukung Ekonomi Lokal'],
+      ctaText: 'Baca Panduan Lengkap',
+      modalTag: 'Komitmen Wisata Bijak',
+      modalBody:
+        '1. Hormati Ruang Sakral\nGunakan kain & selendang di area pura, jangan berdiri lebih tinggi dari pemangku atau sesajen, dan jaga volume suara.\n\n2. Tanpa Plastik Sekali Pakai\nBawa tumbler, tas lipat kain, dan sedotan guna ulang. Manfaatkan stasiun isi ulang air di kafe atau hotel ramah lingkungan.\n\n3. Dukung Ekonomi Lokal\nBelanja hasil bumi, kuliner tradisional, serta karya seni langsung dari keluarga dan koperasi desa setempat.',
+    },
 
-    tahukahKamu: [
+    guides: [
       {
-        id: "tk-01",
-        num: "01",
-        category: "Bebas Plastik",
-        stat: "Pengurangan Sampah",
-        title: "Membawa Tumbler Hemat Puluhan Botol",
-        summary: "Mengisi ulang botol minum selama liburan satu minggu mengurangi belasan hingga puluhan botol plastik sekali pakai di Bali.",
-        image: "assets/images/plastic.jpg",
-        fallback: "plastic",
-        full: "Bali telah memiliki jaringan refil air minum di berbagai kafe, penginapan, hingga titik informasi wisata. Kebiasaan sederhana membawa tumbler logam membantu meringankan beban tempat pembuangan akhir sekaligus menjaga pantai dari serpihan mikroplastik.",
-        tips: [
-          "Siapkan tumbler 600–750 ml yang ringan sebelum keluar penginapan.",
-          "Tanyakan titik refil air minum di hotel atau restoran lokal.",
-          "Tolak sedotan plastik dan pilih minum langsung dari gelas.",
-        ],
+        tag: 'Infografis 01',
+        title: 'Etika di Area Pura',
+        desc: 'Checklist berpakaian, perilaku saat upacara, & batas zona suci.',
+        body: 'Saat mengunjungi pura di Bali:\n• Kenakan kamen (kain bawahan) & selendang yang diikat rapi di pinggang.\n• Ikuti jalur pengunjung dan hindari menginjak canang sari di trotoar.\n• Jangan menyalakan flash kamera saat warga bersembahyang.\n• Bagi perempuan yang sedang datang bulan, ikuti aturan adat setempat untuk tidak memasuki area suci.',
+        imgUrl: '',
+        scene: { top: '#0c1f38', mid: '#1b4775', bottom: '#0a1c30', sun: '#fde68a', accent: '#60a5fa', mode: 'temple' },
       },
       {
-        id: "tk-02",
-        num: "02",
-        category: "Ruang Sakral",
-        stat: "Kearifan Lokal",
-        title: "Mengapa Pelinggih Pura Tidak Boleh Dinaiki?",
-        summary: "Pelinggih merupakan tempat pemujaan suci dalam tradisi Hindu Bali, bukan sekadar properti foto atau tempat bersandar.",
-        image: "assets/images/ulundanu.jpg",
-        fallback: "ulundanu",
-        full: "Setiap bangunan di kompleks pura memiliki fungsi dan tingkat kesucian berbeda (Nista, Madya, dan Utama Mandala). Menghormati ruang sakral berarti menjaga kenyamanan masyarakat setempat yang beribadah setiap hari.",
-        tips: [
-          "Selalu kenakan kamen dan selendang yang diikat rapi di pinggang.",
-          "Perhatikan tanda larangan masuk bagi pengunjung di area Utama Mandala.",
-          "Gunakan suara tenang dan hindari mengambil gambar dengan lampu kilat saat upacara.",
-        ],
+        tag: 'Infografis 02',
+        title: 'Liburan Minim Plastik',
+        desc: 'Rute isi ulang air & barang wajib di dalam tas perjalanan.',
+        body: 'Tips harian bebas sampah plastik di Bali:\n• Isi ulang botol minum di penginapan atau titik Refill sebelum berangkat.\n• Sampaikan "tanpa sedotan dan tanpa kantong plastik" saat memesan minuman.\n• Gunakan tas kain lipat saat belanja di pasar seni atau minimarket.\n• Pilah sampah organik & anorganik bila menginap di vila atau homestay.',
+        imgUrl: '',
+        scene: { top: '#0e3240', mid: '#1e6961', bottom: '#113a36', sun: '#a7f3d0', accent: '#34d399', mode: 'terrace' },
       },
       {
-        id: "tk-03",
-        num: "03",
-        category: "Alam & Budaya",
-        stat: "Sistem Subak",
-        title: "Subak: Demokrasi Air Warisan Dunia",
-        summary: "Pengelolaan air sawah Bali dijalankan secara gotong royong melalui pura air sejak abad ke-9 untuk menjamin keadilan hulu ke hilir.",
-        image: "assets/images/jatiluwih.jpg",
-        fallback: "jatiluwih",
-        full: "Subak bukan hanya saluran irigasi, melainkan organisasi sosial-spiritual yang menyeimbangkan kebutuhan petani di pegunungan hingga pesisir. Saat berwisata ke kawasan persawahan, setiap langkah bijak kita ikut mendukung keberlangsungan pangan Bali.",
-        tips: [
-          "Berikan prioritas jalan kepada petani yang sedang membawa hasil panen.",
-          "Jangan menerbangkan drone terlalu rendah di atas pekerja atau pura sawah.",
-          "Cicipi kuliner berbahan beras dan rempah lokal di warung desa.",
-        ],
-      },
-      {
-        id: "tk-04",
-        num: "04",
-        category: "Alam & Pesisir",
-        stat: "Konservasi Laut",
-        title: "Terumbu Karang Hidup, Pesisir Aman",
-        summary: "Selain rumah ribuan biota laut, terumbu karang sehat berfungsi sebagai pemecah ombak alami pencegah abrasi pantai Bali.",
-        image: "assets/images/penida.jpg",
-        fallback: "penida",
-        full: "Satu sentuhan tangan atau tendangan sirip penyelam bisa mematahkan pertumbuhan karang yang membutuhkan bertahun-tahun untuk pulih. Menggunakan sunscreen berlabel bebas oxybenzone membantu menjaga kualitas air laut Bali.",
-        tips: [
-          "Gunakan pakaian renang lengan panjang (rash guard) untuk mengurangi bahan kimia di laut.",
-          "Jangan pernah mengambil kerang, pasir, atau pecahan karang sebagai suvenir.",
-          "Pilih operator snorkeling yang tidak menambatkan jangkar di atas karang.",
-        ],
-      },
-      {
-        id: "tk-05",
-        num: "05",
-        category: "Budaya",
-        stat: "Filosofi Hidup",
-        title: "Makna Canang Sari di Trotoar Bali",
-        summary: "Canang sari adalah persembahan syukur harian—perhatikan langkah agar tidak menginjak atau menendangnya secara sengaja.",
-        image: "assets/images/culture.jpg",
-        fallback: "culture",
-        full: "Setiap pagi masyarakat Bali meletakkan canang sari dari janur dan bunga segar sebagai wujud terima kasih atas keharmonisan alam. Apabila tidak sengaja terinjak, cukup meminta maaf dengan sopan dan tetap melangkah dengan penuh perhatian.",
-        tips: [
-          "Selalu melangkah di samping canang sari saat berjalan di trotoar.",
-          "Jangan memindahkan persembahan untuk keperluan komposisi foto.",
-          "Hormati prosesi warga saat menaruh sesaji di depan toko atau pura.",
-        ],
-      },
-      {
-        id: "tk-06",
-        num: "06",
-        category: "Aksi Nyata",
-        stat: "Ekonomi Warga",
-        title: "Dukung Pengrajin & Warung Lokal",
-        summary: "Membelanjakan dana wisata di warung keluarga dan pengrajin asli membantu menjaga kelangsungan seni tradisional desa.",
-        image: "assets/images/ubud.jpg",
-        fallback: "ubud",
-        full: "Pariwisata berkelanjutan juga berarti memastikan manfaat ekonomi dirasakan langsung oleh masyarakat setempat. Menawar dengan wajar dan menghargai proses karya tangan menjaga kualitas tradisi Bali tetap hidup.",
-        tips: [
-          "Pilih produk tenun, anyaman bambu, dan kopi lokal asli Bali.",
-          "Tanyakan cerita di balik karya kepada pengrajin untuk lebih menghargainya.",
-          "Bawa tas kain lipat sendiri saat berbelanja di pasar tradisional.",
-        ],
+        tag: 'Infografis 03',
+        title: 'Menjaga Pesisir & Laut',
+        desc: 'Sunscreen aman karang & etika aman saat snorkeling.',
+        body: 'Agar terumbu karang Bali tetap hidup:\n• Pilih sunscreen berlabel reef-safe tanpa oxybenzone & octinoxate.\n• Jangan menginjak, mematahkan, atau membawa pulang karang & kerang.\n• Pastikan jarak aman dengan penyu maupun pari manta saat menyelam.\n• Bawa kembali botol air dan kemasan makanan ringan dari pantai.',
+        imgUrl: '',
+        scene: { top: '#083254', mid: '#166494', bottom: '#0c3857', sun: '#bae6fd', accent: '#38bdf8', mode: 'coast' },
       },
     ],
 
-    virtualTours: [
-      { id: "vt-1", title: "Tirta Gangga", loc: "Abang, Karangasem", image: "assets/images/tirta.jpg", fallback: "tirta", desc: "Nikmati panorama taman air bersejarah lengkap dengan kolam jernih dan latar perbukitan hijau Bali Timur." },
-      { id: "vt-2", title: "Air Terjun Sekumpul", loc: "Sawan, Buleleng", image: "assets/images/sekumpul.jpg", fallback: "sekumpul", desc: "Rasakan ketenangan lembah air terjun kembar yang dikelilingi hutan tropis lebat." },
-      { id: "vt-3", title: "Subak Jatiluwih", loc: "Penebel, Tabanan", image: "assets/images/jatiluwih.jpg", fallback: "jatiluwih", desc: "Menyusuri hamparan terasering hijau seluas mata memandang di lereng Gunung Batukaru." },
-    ],
-
-    events: [
+    facts: [
       {
-        id: "ev-1",
-        tag: "Agenda Utama",
-        title: "Festival Lestari Subak Bali",
-        location: "Tabanan, Bali",
-        date: "14–16 Agustus 2026",
-        image: "assets/images/jatiluwih.jpg",
-        fallback: "jatiluwih",
-        excerpt: "Perayaan tahunan warisan sistem irigasi Subak dengan pasar petani organik, lokakarya kerajinan bambu, serta pertunjukan seni rakyat tanpa plastik sekali pakai.",
-        tips: ["Bawa botol minum isi ulang sendiri.", "Gunakan parkir komunal yang disediakan panitia.", "Ikuti lokakarya anyaman janur gratis."],
+        chip: 'Warisan Dunia',
+        stat: '2012',
+        countTo: 2012,
+        title: 'Subak Diakui UNESCO',
+        summary: 'Lanskap budaya Subak Bali tercatat resmi sebagai Warisan Dunia sejak tahun 2012.',
+        detail: 'Sistem irigasi Subak tidak hanya mengatur pembagian air secara adil, melainkan juga mencerminkan filosofi Tri Hita Karana yang menyatukan alam, manusia, dan Sang Pencipta.',
+        source: 'Sumber: UNESCO World Heritage Centre',
       },
       {
-        id: "ev-2",
-        title: "Aksi Bersih Pesisir Selatan",
-        location: "Badung, Bali",
-        date: "Setiap Sabtu Pagi",
-        image: "assets/images/pandawa.jpg",
-        fallback: "pandawa",
-        excerpt: "Gerakan kolektif sukarelawan lokal dan wisatawan membersihkan sampah pesisir serta memilah plastik untuk didaur ulang bersama bank sampah desa.",
-        tips: ["Kumpul pukul 06.30 WITA.", "Sarung tangan kain disediakan di posko.", "Pakai topi dan bawa air minum."],
+        chip: 'Bahari',
+        stat: '500+',
+        countTo: 500,
+        suffix: '+',
+        title: 'Spesies Karang Tropis',
+        summary: 'Perairan Bali berada di jantung Segitiga Terumbu Karang Dunia.',
+        detail: 'Menjaga kebersihan laut dari plastik serta memakai tabir surya ramah terumbu karang membantu mempertahankan habitat ratusan ikan karang dan biota laut Bali.',
+        source: 'Sumber: Konservasi Perairan Bali',
       },
       {
-        id: "ev-3",
-        title: "Pekan Budaya Tirta & Seni",
-        location: "Karangasem, Bali",
-        date: "22 September 2026",
-        image: "assets/images/tirta.jpg",
-        fallback: "tirta",
-        excerpt: "Panggung kolaborasi tari klasik, gamelan, dan pameran fotografi konservasi mata air di Bali Timur.",
-        tips: ["Berbusana rapi dan sopan.", "Hargai area persiapan penari.", "Tersedia stan kuliner tradisional bebas styrofoam."],
+        chip: 'Minim Sampah',
+        stat: '1 Botol',
+        title: 'Hemat Puluhan Plastik',
+        summary: 'Satu botol isi ulang memangkas belasan botol plastik sekali pakai selama liburan.',
+        detail: 'Jika satu wisatawan mengganti 2–3 botol kemasan per hari dengan tumbler pribadi selama 5 hari, sekitar 10–15 botol plastik berhasil dicegah berakhir di tempat pembuangan atau laut.',
+        source: 'Tips Harian JejakLestari',
       },
       {
-        id: "ev-4",
-        title: "Jelajah Hijau Munduk",
-        location: "Buleleng, Bali",
-        date: "5 Oktober 2026",
-        image: "assets/images/sekumpul.jpg",
-        fallback: "sekumpul",
-        excerpt: "Kegiatan jalan santai edukasi hutan lindung bersama komunitas pemuda dan petani kopi organik pegunungan.",
-        tips: ["Gunakan sepatu trekking.", "Bawa jaket tipis pagi hari.", "Tanam 1 bibit pohon endemik bersama warga."],
+        chip: 'Tradisi Hidup',
+        stat: '365',
+        countTo: 365,
+        title: 'Hari Penuh Upacara',
+        summary: 'Hampir setiap hari terdapat ritual adat dan persembahan canang sari di berbagai banjar.',
+        detail: 'Karena budaya Bali hidup di ruang publik, sikap sederhana seperti melangkah hati-hati melewati canang sari di jalan merupakan bentuk penghormatan besar kepada warga lokal.',
+        source: 'Catatan Budaya JejakLestari',
       },
       {
-        id: "ev-5",
-        title: "Workshop Tenun & Pewarna Alam",
-        location: "Gianyar, Bali",
-        date: "18 Oktober 2026",
-        image: "assets/images/ubud.jpg",
-        fallback: "ubud",
-        excerpt: "Belajar langsung proses pewarnaan kain alami dari daun tarum, kunyit, dan kulit mahoni ramah lingkungan.",
-        tips: ["Peserta terbatas untuk 25 orang.", "Seluruh bahan alami ramah sungai.", "Hasil karya boleh dibawa pulang."],
+        chip: 'Ekonomi Desa',
+        stat: '100%',
+        countTo: 100,
+        suffix: '%',
+        title: 'Dampak Belanja Lokal',
+        summary: 'Membeli langsung di warung dan pasar desa membuat perputaran ekonomi tinggal di Bali.',
+        detail: 'Memilih kopi Kintamani, tenun Endek, atau santapan khas dari usaha keluarga membantu melestarikan keahlian turun-temurun masyarakat Bali.',
+        source: 'Prinsip Pawongan',
       },
       {
-        id: "ev-6",
-        title: "Hari Peduli Terumbu Karang",
-        location: "Nusa Penida, Klungkung",
-        date: "8 November 2026",
-        image: "assets/images/penida.jpg",
-        fallback: "penida",
-        excerpt: "Transplantasi karang dan edukasi snorkeling bertanggung jawab bersama pemandu bahari bersertifikat.",
-        tips: ["Wajib memakai reef-safe sunscreen.", "Ikuti briefing keselamatan laut.", "Dokumentasi bawah air dibagikan gratis."],
+        chip: 'Hutan Bambu',
+        stat: '45 Ha',
+        title: 'Penyerap Air Alami',
+        summary: 'Rimbunnya hutan bambu di desa adat berfungsi menjaga sumber mata air bersih.',
+        detail: 'Kawasan hijau seperti hutan bambu Penglipuran menyerap air hujan ke dalam tanah sekaligus menjaga suhu udara tetap sejuk sepanjang tahun.',
+        source: 'Catatan Ekologi JejakLestari',
       },
     ],
 
     journals: [
       {
-        id: "jr-1",
-        category: "Ruang Sakral",
-        date: "Des 2026",
-        title: "Etika Sederhana Saat Mengunjungi Pura Desa di Bali",
-        excerpt: "Panduan berpakaian, batas kawasan suci, dan gestur hormat yang membuat pengalaman budaya jauh lebih bermakna.",
-        image: "assets/images/ulundanu.jpg",
-        fallback: "ulundanu",
-        full: "Memasuki kawasan pura berarti memasuki ruang hidup spiritual masyarakat Bali. Menggunakan kamen dan selendang bukan sekadar aturan teknis, melainkan tanda kesediaan untuk menghormati harmoni tempat tersebut. Selalu ikuti rambu kawasan dan berikan ruang kepada umat yang sedang bersembahyang.",
-        tips: ["Sewa atau bawa kamen sendiri dengan rapi.", "Hindari berada di posisi lebih tinggi dari pemangku saat upacara.", "Matikan bunyi ponsel di area tengah & utama pura."],
+        category: 'ruang-sakral',
+        badge: 'Ruang Sakral',
+        meta: '4 menit baca · Panduan Pura',
+        title: 'Mengapa Pakaian Sopan Penting di Pura Bali',
+        excerpt: 'Memahami makna kain kamen dan selendang sebagai bentuk penghormatan saat memasuki ruang suci.',
+        body: 'Kamen dan selendang bukan sekadar aturan busana formal. Di Bali, mengenakan kain yang rapi di pinggang melambangkan kesediaan menata pikiran serta menghormati batas antara dunia profan dan ruang sakral.\n\nSaat mengunjungi pura besar maupun kecil, pastikan bahu tertutup, hindari melangkahi sesajen, dan tetap berbicara pelan.',
+        imgUrl: '',
+        scene: { top: '#0e233e', mid: '#1d4f80', bottom: '#0f2842', sun: '#fde68a', accent: '#60a5fa', mode: 'temple' },
       },
       {
-        id: "jr-2",
-        category: "Budaya",
-        date: "Des 2026",
-        title: "Subak & Gotong Royong: Rahasia Hijau Lembah Tabanan",
-        excerpt: "Menelusuri bagaimana petani lokal membagi air secara adil lewat kesepakatan bersama dan tradisi turun-temurun.",
-        image: "assets/images/jatiluwih.jpg",
-        fallback: "jatiluwih",
-        full: "Di balik pemandangan sawah bertingkat yang memukau, terdapat sistem sosial bernama Subak. Setiap petani berkumpul rutin untuk mengatur jadwal tanam, menjaga saluran irigasi, serta mencegah konflik air dari hulu hingga hilir.",
-        tips: ["Kunjungi saat pagi hari untuk cahaya terbaik dan suasana tenang.", "Gunakan jalur trekking yang sudah ditetapkan.", "Nikmati teh beras merah hangat buatan warga desa."],
+        category: 'budaya',
+        badge: 'Budaya',
+        meta: '5 menit baca · Tradisi Harian',
+        title: 'Makna Canang Sari di Pagi Hari',
+        excerpt: 'Mengenal bunga warna-warni di trotoar Bali yang menyimpan ungkapan syukur masyarakat setiap pagi.',
+        body: 'Canang sari disusun dari janur, bunga, dan sedikit beras sebagai persembahan rasa syukur harian.\n\nBila kamu berjalan kaki di trotoar pagi hari, cukup melangkah hati-hati di sampingnya tanpa perlu memotret terlalu dekat saat warga sedang menuangkan air suci.',
+        imgUrl: '',
+        scene: { top: '#1d2d46', mid: '#325178', bottom: '#182b44', sun: '#fef08a', accent: '#93c5fd', mode: 'temple' },
       },
       {
-        id: "jr-3",
-        category: "Bebas Plastik",
-        date: "Nov 2026",
-        title: "7 Hari Menjelajah Bali Tanpa Plastik Sekali Pakai",
-        excerpt: "Catatan lapangan membuktikan bahwa liburan hemat, nyaman, dan bebas sampah plastik sangat mudah dijalankan.",
-        image: "assets/images/plastic.jpg",
-        fallback: "plastic",
-        full: "Dari pasar pagi di Gianyar hingga tepian pantai Badung, hampir semua pedagang kini tersenyum hangat ketika melihat pembeli membawa wadah atau tas kain sendiri. Kunci utamanya cukup menyiapkan starter kit kecil di tas harian.",
-        tips: ["Starter kit ideal: tumbler, tas kain lipat, dan sedotan bambu.", "Ucapkan 'tidak pakai kantong plastik' sejak memesan.", "Pilih penginapan yang menyediakan dispenser air galon."],
+        category: 'alam',
+        badge: 'Alam',
+        meta: '4 menit baca · Pertanian',
+        title: 'Air yang Menghidupi Terasering Subak',
+        excerpt: 'Menelusuri bagaimana saluran irigasi tradisional membagi air secara adil dari pegunungan ke hilir.',
+        body: 'Subak bukan cuma kanal air, melainkan organisasi sosial petani yang bermusyawarah sebelum menanam.\n\nDengan menjaga kebersihan sungai dari plastik dan limbah kimia, kita ikut melindungi sawah hijau yang menjadi wajah asli Bali.',
+        imgUrl: '',
+        scene: { top: '#0d2c36', mid: '#1f6354', bottom: '#134237', sun: '#bbf7d0', accent: '#34d399', mode: 'terrace' },
       },
       {
-        id: "jr-4",
-        category: "Alam & Pesisir",
-        date: "Nov 2026",
-        title: "Merawat Birunya Pesisir Nusa Penida dari Sampah Laut",
-        excerpt: "Kisah para pemuda bahari yang merutinkan bersih pantai dan edukasi wisata selam berkelanjutan.",
-        image: "assets/images/penida.jpg",
-        fallback: "penida",
-        full: "Arus laut yang kuat sering membawa sampah kiriman ke beberapa teluk. Berkat kolaborasi pemandu wisata lokal, nelayan, dan wisatawan, aksi bersih pantai rutin kini menjadi bagian dari agenda bulanan pulau.",
-        tips: ["Pilih operator wisata yang aktif mengelola sampahnya.", "Bawa kantong kecil untuk memungut sampah plastik ringan di pantai.", "Jangan mengganggu penyu atau pari manta."],
+        category: 'ruang-sakral',
+        badge: 'Ruang Sakral',
+        meta: '3 menit baca · Etika Nyepi',
+        title: 'Belajar Diam dari Hari Suci Nyepi',
+        excerpt: 'Satu hari ketika pulau berhenti total, langit kembali berbintang, dan udara Bali menjadi paling bersih.',
+        body: 'Selama 24 jam penuh saat Nyepi, warga dan wisatawan tidak bepergian, tidak menyalakan lampu berlebih, serta mengurangi kebisingan.\n\nMomen hening ini menjadi pengingat nyata betapa berharganya istirahat bagi bumi dan diri sendiri.',
+        imgUrl: '',
+        scene: { top: '#071324', mid: '#102644', bottom: '#09192e', sun: '#bfdbfe', accent: '#3b82f6', mode: 'mountain' },
       },
       {
-        id: "jr-5",
-        category: "Ruang Sakral",
-        date: "Okt 2026",
-        title: "Menghargai Tradisi Melasti & Kesucian Sumber Air",
-        excerpt: "Memahami pentingnya jalur menuju pantai dan danau sebagai pusat penyucian dalam kalender adat Bali.",
-        image: "assets/images/tirta.jpg",
-        fallback: "tirta",
-        full: "Menjelang Hari Raya Nyepi, ribuan warga berjalan kaki menuju pantai dan sumber mata air dalam prosesi Melasti. Pengunjung sangat dihargai bila memilih memberi jalan, mengenakan busana sopan, dan menjaga ketertiban lalu lintas.",
-        tips: ["Hindari menerobos barisan prosesi upacara.", "Matikan mesin kendaraan jika sedang berhenti di dekat iring-iringan.", "Tanyakan jadwal upacara kepada pengelola penginapan."],
+        category: 'budaya',
+        badge: 'Budaya',
+        meta: '5 menit baca · Kriya Lokal',
+        title: 'Jejak Warna Alam pada Kain Tenun Endek',
+        excerpt: 'Mengenal proses tenun ikat tradisional yang kini semakin banyak memakai pewarna nabati ramah sungai.',
+        body: 'Sejumlah pengrajin di Klungkung dan Gianyar mulai kembali menggunakan daun tarum, kunyit, dan kulit kayu untuk mewarnai benang.\n\nMemilih produk kriya asli langsung dari perajin membantu mempertahankan kualitas warna alami sekaligus mendukung kesejahteraan desa.',
+        imgUrl: '',
+        scene: { top: '#132744', mid: '#214d7c', bottom: '#122945', sun: '#93c5fd', accent: '#60a5fa', mode: 'mountain' },
       },
       {
-        id: "jr-6",
-        category: "Budaya",
-        date: "Okt 2026",
-        title: "Bangkitnya Kerajinan Bambu Ramah Lingkungan di Gianyar",
-        excerpt: "Generasi muda Bali menghidupkan kembali tradisi anyaman bambu sebagai pengganti kemasan plastik modern.",
-        image: "assets/images/ubud.jpg",
-        fallback: "ubud",
-        full: "Bambu tumbuh cepat tanpa merusak tanah dan dapat terurai alami. Banyak pengrajin di Gianyar kini menggabungkan teknik anyaman klasik dengan desain modern yang diminati pasar lokal maupun internasional.",
-        tips: ["Pilih oleh-oleh fungsional berbahan alam.", "Tanyakan asal bahan kepada pengrajin.", "Bagikan kisah karya mereka untuk mendukung promosi lokal."],
+        category: 'alam',
+        badge: 'Alam',
+        meta: '4 menit baca · Laut & Pantai',
+        title: 'Mengapa Karang Bali Butuh Sunscreen Ramah Laut',
+        excerpt: 'Bahan kimia kecil dari tabir surya biasa ternyata dapat mempercepat pemutihan terumbu karang.',
+        body: 'Oxybenzone dan octinoxate larut di air laut ketika kita berenang dan dapat mengganggu pertumbuhan karang muda.\n\nSolusinya sederhana: gunakan pakaian renang berlengan panjang (rash guard) dan pilih mineral sunscreen berbasis zinc oxide non-nano.',
+        imgUrl: '',
+        scene: { top: '#083254', mid: '#17679e', bottom: '#0f3c5c', sun: '#bae6fd', accent: '#38bdf8', mode: 'coast' },
       },
     ],
+
+    actions: [
+      {
+        category: 'plastik',
+        badge: 'Minim Plastik',
+        meta: 'Langkah Harian · Mudah',
+        title: 'Gerakan Satu Tumbler Selama di Bali',
+        excerpt: 'Biasakan membawa botol minum sendiri dan isi ulang di kafe, hotel, atau stasiun air ramah lingkungan.',
+        body: 'Mulailah dari langkah paling ringan sebelum berangkat: masukkan tumbler ke dalam tas harian.\n\nBanyak kafe, penginapan, dan ruang publik di Bali kini menyediakan fasilitas refill air minum bersih gratis maupun berbiaya rendah.',
+        imgUrl: '',
+        scene: { top: '#0e333c', mid: '#1f6e68', bottom: '#123e3a', sun: '#a7f3d0', accent: '#34d399', mode: 'terrace' },
+      },
+      {
+        category: 'konservasi',
+        badge: 'Konservasi',
+        meta: 'Akhir Pekan · Pesisir',
+        title: 'Aksi Bersih Pantai Bersama Warga',
+        excerpt: 'Meluangkan satu jam pagi di pantai untuk memungut serpihan plastik bersama komunitas lokal.',
+        body: 'Waktu terbaik melakukan aksi bersih pantai adalah pukul 07.00–08.30 pagi sebelum cuaca terik.\n\nGunakan sarung tangan guna ulang, pisahkan botol plastik dari residu, dan dokumentasikan hasil untuk mengajak lebih banyak teman peduli.',
+        imgUrl: '',
+        scene: { top: '#0a3357', mid: '#17659c', bottom: '#0c3b5e', sun: '#bae6fd', accent: '#38bdf8', mode: 'coast' },
+      },
+      {
+        category: 'komunitas',
+        badge: 'Komunitas',
+        meta: 'Ekonomi · Lokal',
+        title: 'Belanja di Pasar Desa & UMKM Lokal',
+        excerpt: 'Cicipi kuliner rumahan dan pilih buah tangan langsung dari tangan pertama masyarakat Bali.',
+        body: 'Uang yang dibelanjakan di warung keluarga, koperasi petani kopi, atau pasar desa memberi dampak paling langsung bagi kelestarian komunitas Bali.\n\nSelain lebih autentik, produk lokal juga memiliki jejak distribusi yang lebih pendek dan ramah lingkungan.',
+        imgUrl: '',
+        scene: { top: '#133128', mid: '#215c4a', bottom: '#113026', sun: '#d9f99d', accent: '#4ade80', mode: 'terrace' },
+      },
+      {
+        category: 'plastik',
+        badge: 'Minim Plastik',
+        meta: 'Perjalanan · Praktis',
+        title: 'Kit Belanja Tas Kain & Wadah Lipat',
+        excerpt: 'Ganti kantong kresek dan kotak styrofoam makanan dengan tas kain kecil yang muat di saku.',
+        body: 'Kantong kain lipat dan wadah makan sederhana sangat membantu ketika membeli jajan pasar maupun makanan bungkus.\n\nKebiasaan kecil ini mengurangi limbah sekali pakai di tempat wisata padat pengunjung.',
+        imgUrl: '',
+        scene: { top: '#0f2f40', mid: '#1d596e', bottom: '#103542', sun: '#bae6fd', accent: '#38bdf8', mode: 'mountain' },
+      },
+      {
+        category: 'konservasi',
+        badge: 'Konservasi',
+        meta: 'Edukasi · Ekosistem',
+        title: 'Dukung Penanaman Mangrove Pesisir',
+        excerpt: 'Ikut mengenal fungsi hutan bakau sebagai benteng alami abrasi dan penyerap karbon pesisir.',
+        body: 'Mangrove menjaga garis pantai Bali selatan dan timur dari erosi sekaligus menjadi rumah tumbuh berbagai ikan kecil.\n\nKamu dapat berkunjung ke jalur jembatan kayu kawasan mangrove tanpa merusak bibit atau membuang sampah ke rawa.',
+        imgUrl: '',
+        scene: { top: '#0c2c27', mid: '#195449', bottom: '#0d312a', sun: '#bbf7d0', accent: '#22c55e', mode: 'terrace' },
+      },
+      {
+        category: 'komunitas',
+        badge: 'Komunitas',
+        meta: 'Transportasi · Bijak',
+        title: 'Jelajah Dekat dengan Jalan Kaki & Sepeda',
+        excerpt: 'Mengurangi kepadatan jalan desa sekaligus menemukan sudut budaya yang terlewat dari kendaraan.',
+        body: 'Menyusuri jalan desa di Ubud, Sanur, atau Jatiluwih dengan berjalan kaki memberi kesempatan bertemu langsung dengan warga dan menikmati detail arsitektur Bali.\n\nIni juga menurunkan emisi kendaraan di area wisata padat.',
+        imgUrl: '',
+        scene: { top: '#132a43', mid: '#1f4e78', bottom: '#10273e', sun: '#e0f2fe', accent: '#60a5fa', mode: 'mountain' },
+      },
+    ],
+  };
+
+  /* ==========================================================================
+   * RENDER DOM SEBELUM script.js MENGIKAT ANIMASI & INTERAKSI
+   * ========================================================================== */
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderHeroSlides() {
+    const container = document.getElementById('hero-slides-container');
+    if (!container) return;
+    container.innerHTML = DATA.heroSlides
+      .map(
+        (s, idx) => `
+      <article
+        class="hero-slide${idx === 0 ? ' is-active' : ''}"
+        data-hero-slide
+        data-eyebrow="${escapeAttr(s.eyebrow)}"
+        data-title="${escapeAttr(s.title)}"
+        data-desc="${escapeAttr(s.desc)}"
+        aria-hidden="${idx === 0 ? 'false' : 'true'}"
+      >
+        <img src="${getImg(s)}" alt="${escapeAttr(s.alt)}" />
+      </article>`
+      )
+      .join('');
+  }
+
+  function bindHeroRoleToggle() {
+    const buttons = document.querySelectorAll('[data-eco-role]');
+    const metricEl = document.getElementById('hero-card-metric');
+    const subEl = document.getElementById('hero-card-sub');
+    const tipEl = document.getElementById('hero-card-tip');
+    if (!buttons.length || !metricEl) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.ecoRole;
+        const info = DATA.ecoRoles[key];
+        if (!info) return;
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+
+        metricEl.style.opacity = '0.2';
+        metricEl.style.transform = 'translateY(-4px) scale(0.95)';
+        setTimeout(() => {
+          metricEl.textContent = info.metric;
+          subEl.textContent = info.sub;
+          tipEl.textContent = info.tip;
+          metricEl.style.opacity = '1';
+          metricEl.style.transform = 'translateY(0) scale(1)';
+        }, 120);
+      });
+    });
+  }
+
+  function renderIntroAndPillars() {
+    const introSlot = document.getElementById('intro-image-slot');
+    if (introSlot) {
+      introSlot.innerHTML = `<img src="${getImg(DATA.introImage)}" alt="${escapeAttr(DATA.introImage.alt)}" />`;
+    }
+
+    const pillarsGrid = document.getElementById('pillars-grid');
+    if (pillarsGrid) {
+      pillarsGrid.innerHTML = DATA.pillars
+        .map(
+          (p) => `
+        <article class="pillar-card reveal" data-reveal data-tilt>
+          <div class="pillar-icon" aria-hidden="true">${p.icon}</div>
+          <h3>${p.title}</h3>
+          <p>${p.desc}</p>
+        </article>`
+        )
+        .join('');
+    }
+  }
+
+  function renderSpotlight() {
+    const thumbsWrap = document.getElementById('spotlight-thumbs');
+    const stageLink = document.querySelector('[data-spotlight-link]');
+    if (!thumbsWrap) return;
+
+    thumbsWrap.innerHTML = DATA.destinations
+      .map((d, idx) => {
+        const imgSrc = getImg(d);
+        return `
+        <button
+          type="button"
+          class="spotlight-thumb${idx === 0 ? ' is-active' : ''}"
+          data-spotlight-item
+          data-img="${escapeAttr(imgSrc)}"
+          data-tag="${escapeAttr(d.tag)}"
+          data-title="${escapeAttr(d.title)}"
+          data-location="${escapeAttr(d.location)}"
+          data-desc="${escapeAttr(d.desc)}"
+          data-detail="${escapeAttr(d.detail)}"
+          data-href="#modal"
+          aria-pressed="${idx === 0 ? 'true' : 'false'}"
+        >
+          <img src="${imgSrc}" alt="${escapeAttr(d.title)}" />
+          <div class="spotlight-thumb-meta">
+            <strong>${d.title}</strong>
+            <span>${d.location}</span>
+          </div>
+        </button>`;
+      })
+      .join('');
+
+    // Sinkronkan isi modal saat pengguna klik "Baca Selengkapnya →" pada kartu utama spotlight
+    const syncStageModalData = (item) => {
+      if (!stageLink || !item) return;
+      stageLink.dataset.title = item.dataset.title;
+      stageLink.dataset.tag = `${item.dataset.tag} · ${item.dataset.location}`;
+      stageLink.dataset.body = item.dataset.detail || item.dataset.desc;
+      stageLink.dataset.img = item.dataset.img;
+    };
+
+    const thumbs = thumbsWrap.querySelectorAll('[data-spotlight-item]');
+    syncStageModalData(thumbs[0]);
+    thumbs.forEach((t) => {
+      t.addEventListener('click', () => syncStageModalData(t));
+    });
+  }
+
+  function renderEthicsAndGuides() {
+    const callout = document.getElementById('ethics-callout');
+    if (callout) {
+      const c = DATA.ethicsCallout;
+      callout.innerHTML = `
+        <div>
+          <h3>${c.title}</h3>
+          <p>${c.desc}</p>
+          <div class="callout-points">
+            ${c.pills.map((p) => `<span class="callout-pill">${p}</span>`).join('')}
+          </div>
+        </div>
+        <div>
+          <button
+            type="button"
+            class="btn btn-hero-solid"
+            data-modal-open
+            data-title="${escapeAttr(c.title)}"
+            data-tag="${escapeAttr(c.modalTag)}"
+            data-body="${escapeAttr(c.modalBody)}"
+          >
+            ${c.ctaText} →
+          </button>
+        </div>
+      `;
+    }
+
+    const guidesGrid = document.getElementById('guides-grid');
+    if (guidesGrid) {
+      guidesGrid.innerHTML = DATA.guides
+        .map((g) => {
+          const imgSrc = getImg(g);
+          return `
+          <button
+            type="button"
+            class="guide-card reveal"
+            data-reveal
+            data-tilt
+            data-modal-open
+            data-title="${escapeAttr(g.title)}"
+            data-tag="${escapeAttr(g.tag)}"
+            data-body="${escapeAttr(g.body)}"
+            data-img="${escapeAttr(imgSrc)}"
+          >
+            <img src="${imgSrc}" alt="${escapeAttr(g.title)}" />
+            <div class="guide-card-overlay">
+              <span class="guide-card-tag">${g.tag}</span>
+              <h3>${g.title}</h3>
+              <p>${g.desc}</p>
+            </div>
+          </button>`;
+        })
+        .join('');
+    }
+  }
+
+  function renderFacts() {
+    const track = document.getElementById('facts-track');
+    if (!track) return;
+
+    track.innerHTML = DATA.facts
+      .map((f) => {
+        const countAttr = f.countTo
+          ? `data-count-to="${f.countTo}"${f.suffix ? ` data-suffix="${escapeAttr(f.suffix)}"` : ''}`
+          : '';
+        return `
+        <article class="fact-card reveal" data-reveal data-fact-card tabindex="0" role="button">
+          <div>
+            <div class="fact-top">
+              <span class="fact-chip">${f.chip}</span>
+              <span class="fact-toggle-icon" aria-hidden="true">+</span>
+            </div>
+            <div class="fact-stat" ${countAttr}>${f.stat}</div>
+            <h3 class="fact-title">${f.title}</h3>
+            <p class="fact-summary">${f.summary}</p>
+            <div class="fact-detail" data-fact-detail>
+              <div class="fact-detail-inner">
+                ${f.detail}
+                <span class="fact-source">${f.source}</span>
+              </div>
+            </div>
+          </div>
+          <div class="fact-hint">Ketuk untuk membuka detail</div>
+        </article>`;
+      })
+      .join('');
+  }
+
+  function renderCardList(targetId, items, cardClass, isEco = false) {
+    const grid = document.getElementById(targetId);
+    if (!grid) return;
+
+    grid.innerHTML = items
+      .map((item) => {
+        const imgSrc = getImg(item);
+        return `
+        <article class="${cardClass} reveal" data-reveal data-category="${escapeAttr(item.category)}" data-tilt>
+          <div class="card-media">
+            <img src="${imgSrc}" alt="${escapeAttr(item.title)}" />
+            <span class="card-badge${isEco ? ' card-badge-eco' : ''}">${item.badge}</span>
+          </div>
+          <div class="card-body">
+            <span class="card-meta">${item.meta}</span>
+            <h3 class="card-title">${item.title}</h3>
+            <p class="card-excerpt">${item.excerpt}</p>
+            <button
+              type="button"
+              class="card-action"
+              data-modal-open
+              data-title="${escapeAttr(item.title)}"
+              data-tag="${escapeAttr(item.badge)}"
+              data-body="${escapeAttr(item.body)}"
+              data-img="${escapeAttr(imgSrc)}"
+            >
+              Baca selengkapnya <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </article>`;
+      })
+      .join('');
+  }
+
+  /* ==========================================================================
+   * EKSPOR HOOK UNTUK js/script.js
+   * ========================================================================== */
+  window.JEJAK_DATA = {
+    ...DATA,
+    onReady() {
+      renderHeroSlides();
+      bindHeroRoleToggle();
+      renderIntroAndPillars();
+      renderSpotlight();
+      renderEthicsAndGuides();
+      renderFacts();
+      renderCardList('jurnal-grid', DATA.journals, 'journal-card', false);
+      renderCardList('aksi-grid', DATA.actions, 'aksi-card', true);
+    },
   };
 })();
