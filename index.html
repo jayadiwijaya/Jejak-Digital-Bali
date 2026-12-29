@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="JejakLestari Bali — Platform edukasi interaktif dan panduan digital pariwisata berkelanjutan serta etika berkunjung (Green Ethic) di Bali." />
-  <title>JejakLestari Bali — Modern Green Tourism Guide</title>
+  <meta name="description" content="JejakLestari Bali — Infografis interaktif dan panduan editorial pariwisata berkelanjutan, etika budaya, serta pelestarian alam Bali." />
+  <title>JejakLestari Bali — Panduan &amp; Infografis Wisata Berkelanjutan</title>
 
-  <!-- Font Modern: Space Grotesk (Heading) & Plus Jakarta Sans (Body) -->
+  <!-- Favicon Logo JejakLestari Bali (Inline SVG) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23061428'/%3E%3Cstop offset='55%25' stop-color='%23133a6e'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 18c8.2 5.4 11.4 13.8 6.4 20.6-3.3 4.5-9.2 5.4-13.2 2.4-4-3-4.6-9.1-1-14.4C26.4 23.2 29 20.1 32 18Z' fill='%23ffffff'/%3E%3Cpath d='M16 46c5.8-4.5 11.6-4.5 16-.5s10.2 4 16-.5' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Font Modern: Space Grotesk & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -15,31 +18,67 @@
 </head>
 <body>
 
-  <!-- BAR PROGRES SCROLL DI ATAS LAYAR -->
+  <!-- BAR PROGRES BACA ATAS -->
   <div class="scroll-progress" aria-hidden="true">
     <div id="scroll-progress-bar" class="scroll-progress__bar"></div>
   </div>
 
-  <!-- KERANGKA UTAMA: SPLIT-SCREEN MODERN (DESKTOP) / 1 KOLOM (MOBILE) -->
-  <div class="app-shell">
+  <!-- KERANGKA UTAMA -->
+  <div class="app-shell" id="top">
 
-    <!-- PANEL KIRI STICKY (DESKTOP) / HERO ATAS (MOBILE) -->
-    <aside class="sticky-panel" aria-label="Identitas JejakLestari Bali">
-      <img
-        id="hero-bg-img"
-        class="sticky-panel__bg-img"
-        src=""
-        alt="Terasering Subak Ceking Tegalalang, Bali"
-        referrerpolicy="no-referrer"
-      />
+    <!-- PANEL KIRI STICKY (DESKTOP) / HERO SLIDESHOW ATAS (MOBILE) -->
+    <aside class="sticky-panel" aria-label="Beranda JejakLestari Bali">
+      <!-- Slideshow Foto Lokasi Bali -->
+      <div id="hero-slideshow" class="hero-slideshow" aria-hidden="true"></div>
       <div class="sticky-panel__overlay" aria-hidden="true"></div>
       <div class="ambient-orb ambient-orb--one" aria-hidden="true"></div>
       <div class="ambient-orb ambient-orb--two" aria-hidden="true"></div>
 
+      <!-- Header Logo di Pojok Atas Hero -->
+      <header class="hero-brand-bar">
+        <a href="#top" class="brand-lockup" aria-label="JejakLestari Bali">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="24" height="24" fill="none">
+              <path d="M18 46L32 14l14 32" stroke="rgba(186,230,253,0.5)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M32 17c8.2 5.4 11.4 13.8 6.4 20.6-3.3 4.5-9.2 5.4-13.2 2.4-4-3-4.6-9.1-1-14.4C26.4 22.2 29 19.1 32 17Z" fill="#ffffff" />
+              <path d="M15 47c6-4.6 12-4.6 17-0.5s11 4.1 17-0.5" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+              <path d="M32 23c-1.4 5.2-1.6 10.6-0.5 16.5" stroke="#0b1f3b" stroke-width="2.2" stroke-linecap="round" opacity="0.65" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>JejakLestari</strong>
+            <small>BALI</small>
+          </span>
+        </a>
+
+        <div class="slideshow-controls" aria-label="Kontrol slideshow sampul">
+          <button type="button" id="slide-prev-btn" class="slide-ctrl-btn" aria-label="Foto sebelumnya">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button type="button" id="slide-toggle-btn" class="slide-ctrl-btn" aria-label="Jeda slideshow" aria-pressed="false">
+            <svg class="icon-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+            <svg class="icon-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="m7 4 12 8-12 8V4Z" />
+            </svg>
+          </button>
+          <button type="button" id="slide-next-btn" class="slide-ctrl-btn" aria-label="Foto berikutnya">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Konten Utama Hero -->
       <div class="sticky-panel__content">
         <div class="hero-chip">
           <span class="pulse-dot" aria-hidden="true"></span>
-          <span>Green Tourism &bull; Bali 2026</span>
+          <span id="slideshow-location">Subak Ceking, Tegalalang</span>
         </div>
 
         <h1 class="hero-title">
@@ -48,59 +87,59 @@
         </h1>
 
         <p class="hero-desc">
-          Panduan digital modern untuk menjelajahi Bali secara beretika—menghormati ruang sakral,
-          mengurangi plastik sekali pakai, dan menguatkan potensi ekonomi warga lokal.
+          Infografis &amp; panduan editorial pariwisata berkelanjutan di Bali—menjaga kesakralan budaya,
+          mengurangi plastik sekali pakai, dan merawat lanskap alam pulau.
         </p>
 
-        <div class="hero-stats" aria-label="Ringkasan Konten">
+        <div class="hero-stats" aria-label="Ringkasan Panduan">
           <div class="hero-stat glass-pill">
             <strong id="stat-articles">0</strong>
-            <span>Jurnal</span>
+            <span>Artikel</span>
           </div>
           <div class="hero-stat glass-pill">
             <strong id="stat-destinations">0</strong>
-            <span>Lokasi</span>
+            <span>Destinasi</span>
           </div>
           <div class="hero-stat glass-pill">
-            <strong id="stat-pillars">0</strong>
-            <span>Pilar</span>
+            <strong id="stat-facts">0</strong>
+            <span>Fakta</span>
           </div>
         </div>
 
         <div class="hero-actions">
-          <a href="#jurnal" class="btn btn--light btn--pill ripple-target">
-            <span>Jelajahi Jurnal</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <a href="#infografis" class="btn btn--light btn--pill ripple-target">
+            <span>Lihat Infografis</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
             </svg>
           </a>
           <a href="#destinasi" class="btn btn--glass btn--pill ripple-target">
-            Lihat Destinasi
+            Jelajahi Lokasi
           </a>
         </div>
 
-        <div class="hero-quick-links" aria-label="Pintasan Bagian">
-          <a href="#filosofi">Tri Hita Karana</a>
-          <span>&bull;</span>
-          <a href="#etika">Alur Etika</a>
-          <span>&bull;</span>
-          <a href="#umkm">UMKM &amp; Kontak</a>
+        <!-- Bar & Titik Progres Slideshow -->
+        <div class="slideshow-footer">
+          <div class="slideshow-progress-track" aria-hidden="true">
+            <div id="slideshow-progress" class="slideshow-progress-fill"></div>
+          </div>
+          <div id="slideshow-dots" class="slideshow-dots" aria-label="Pilih foto sampul"></div>
         </div>
       </div>
     </aside>
 
-    <!-- PANEL KANAN: KONTEN UTAMA -->
-    <main class="content-panel" id="top">
+    <!-- PANEL KANAN: KONTEN INFOGRAFIS & EDITORIAL -->
+    <main class="content-panel">
 
-      <!-- SEKSI 1: TRI HITA KARANA (3D FLIP BOXES SAAT DIKLIK) -->
+      <!-- SEKSI 1: TRI HITA KARANA (KARTU PUTAR 3D) -->
       <section id="filosofi" class="section section--white">
         <div class="container">
           <div class="section-header reveal">
-            <span class="section-kicker">Filosofi Utama</span>
+            <span class="section-kicker">Filosofi Pulau</span>
             <h2 class="section-title">Tri Hita <span class="text-gradient">Karana</span></h2>
             <p class="section-subtitle">
-              Klik setiap kotak informasi di bawah untuk <strong>memutarnya (3D flip)</strong> dan melihat contoh penerapan nyatanya di Bali.
+              Tiga prinsip keseimbangan Bali. <strong>Klik setiap kartu</strong> untuk memutarnya dan melihat panduan praktisnya di lapangan.
             </p>
           </div>
 
@@ -108,14 +147,14 @@
         </div>
       </section>
 
-      <!-- SEKSI 2: PILAR WISATA BERETIKA (3D TILT + SPIN ICON) -->
+      <!-- SEKSI 2: PILAR WISATA BERETIKA -->
       <section id="pilar" class="section section--ice">
         <div class="container">
           <div class="section-header reveal">
-            <span class="section-kicker">Fokus Edukasi</span>
-            <h2 class="section-title">Pilar Wisata <span class="text-gradient">Beretika</span></h2>
+            <span class="section-kicker">Pilar Edukasi</span>
+            <h2 class="section-title">Fokus Wisata <span class="text-gradient">Beretika</span></h2>
             <p class="section-subtitle">
-              Arahkan kursor untuk efek 3D tilt, lalu klik kartu untuk memutar ikon dan langsung menyaring artikel di bagian Jurnal.
+              Pilih pilar di bawah untuk langsung menyaring bacaan yang relevan pada bagian Jurnal.
             </p>
           </div>
 
@@ -123,14 +162,118 @@
         </div>
       </section>
 
-      <!-- SEKSI 3: ALUR PERJALANAN (SCROLL PROGRESS TIMELINE) -->
+      <!-- SEKSI 3: DESTINASI & RUANG LESTARI (HORIZONTAL SCROLL CAROUSEL) -->
+      <section id="destinasi" class="section section--white">
+        <div class="container container--wide">
+          <div class="section-header section-header--split reveal">
+            <div>
+              <span class="section-kicker">Peta Inspirasi</span>
+              <h2 class="section-title">Destinasi &amp; <span class="text-gradient">Ruang Lestari</span></h2>
+              <p class="section-subtitle">
+                Geser ke samping untuk menjelajahi lokasi. Klik <strong>Putar Info</strong> untuk melihat etika berpakaian dan waktu terbaik berkunjung.
+              </p>
+            </div>
+
+            <div class="carousel-controls" aria-label="Navigasi destinasi">
+              <button type="button" id="dest-prev" class="carousel-btn" aria-label="Geser destinasi ke kiri">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button type="button" id="dest-next" class="carousel-btn" aria-label="Geser destinasi ke kanan">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="swipe-hint reveal" aria-hidden="true">
+            <span>Geser ke samping</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </div>
+
+          <div id="destinations-track" class="carousel-track carousel-track--dest reveal" aria-label="Daftar destinasi lestari di Bali"></div>
+          <div id="dest-dots" class="carousel-dots" aria-label="Indikator destinasi"></div>
+        </div>
+      </section>
+
+      <!-- SEKSI 4: ATLAS DAMPAK & INFOGRAFIS BALI (PENGGANTI KUESIONER) -->
+      <section id="infografis" class="section section--ice">
+        <div class="container">
+          <div class="brand-ribbon reveal" aria-hidden="true">
+            <span class="brand-mark brand-mark--sm">
+              <svg viewBox="0 0 64 64" width="18" height="18" fill="none">
+                <path d="M32 17c8.2 5.4 11.4 13.8 6.4 20.6-3.3 4.5-9.2 5.4-13.2 2.4-4-3-4.6-9.1-1-14.4C26.4 22.2 29 19.1 32 17Z" fill="#ffffff" />
+                <path d="M15 47c6-4.6 12-4.6 17-0.5s11 4.1 17-0.5" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span>Edisi Infografis Interaktif</span>
+          </div>
+
+          <div class="section-header reveal">
+            <span class="section-kicker">Visual &amp; Fakta</span>
+            <h2 class="section-title">Atlas Dampak &amp; <span class="text-gradient">Etika Bali</span></h2>
+            <p class="section-subtitle">
+              Ringkasan visual aturan lingkungan, panduan cepat <em>Do's &amp; Don'ts</em>, serta kartu fakta menarik tentang pariwisata lestari Bali.
+            </p>
+          </div>
+
+          <!-- 1. Infografis Cincin SVG Beranimasi -->
+          <div id="infographic-rings" class="ring-grid reveal"></div>
+
+          <!-- 2. Panduan Visual Do's & Don'ts (Tab Tombol, Tanpa Inputan) -->
+          <div class="dos-donts-panel reveal">
+            <div class="dos-donts-panel__head">
+              <h3>Panduan Cepat <span>Do's &amp; Don'ts</span></h3>
+              <p>Pilih situasi di bawah untuk melihat ringkasan sikap yang dianjurkan dan dihindari.</p>
+            </div>
+            <div id="dd-tabs" class="dd-tabs" role="tablist" aria-label="Kategori Do's and Don'ts"></div>
+            <div id="dd-content" class="dd-grid" role="tabpanel"></div>
+          </div>
+
+          <!-- 3. Dek Kartu Putar "Tahukah Kamu?" -->
+          <div class="fact-deck-wrap reveal">
+            <div class="fact-deck-wrap__head">
+              <span class="section-kicker">Dek Kartu Fakta</span>
+              <h3>Tahukah Kamu?</h3>
+            </div>
+
+            <div class="fact-stage">
+              <article id="fact-card" class="fact-card" aria-live="polite"></article>
+            </div>
+
+            <div class="fact-controls">
+              <button type="button" id="fact-prev-btn" class="btn btn--outline btn--pill btn--sm ripple-target">
+                &larr; Sebelumnya
+              </button>
+              <button type="button" id="fact-shuffle-btn" class="btn btn--glass-dark btn--pill btn--sm ripple-target">
+                Acak Fakta &#8635;
+              </button>
+              <button type="button" id="fact-next-btn" class="btn btn--primary btn--pill btn--sm ripple-target">
+                Berikutnya &rarr;
+              </button>
+            </div>
+
+            <div class="fact-meta-row">
+              <span id="fact-counter" class="fact-counter">1 / 6</span>
+              <div id="fact-dots" class="carousel-dots" aria-label="Navigasi fakta"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKSI 5: ALUR PERJALANAN (TIMELINE BERPROGRES) -->
       <section id="etika" class="section section--white">
         <div class="container">
           <div class="section-header reveal">
-            <span class="section-kicker">Panduan Langkah</span>
-            <h2 class="section-title">Alur Wisata <span class="text-gradient">Bertanggung Jawab</span></h2>
+            <span class="section-kicker">Alur Perjalanan</span>
+            <h2 class="section-title">Empat Langkah <span class="text-gradient">Wisata Bijak</span></h2>
             <p class="section-subtitle">
-              Garis progres terisi otomatis mengikuti scroll. Klik tiap tahap untuk menyorot pengingat praktisnya.
+              Garis biru terisi mengikuti guliran layar. Klik tiap tahap untuk membuka tips ringkasnya.
             </p>
           </div>
 
@@ -143,214 +286,115 @@
         </div>
       </section>
 
-      <!-- SEKSI 4: DESTINASI & RUANG LESTARI (FOTO ASLI + 3D FLIP) -->
-      <section id="destinasi" class="section section--ice">
+      <!-- SEKSI 6: JURNAL & PANDUAN LENGKAP (TANPA INPUTAN) -->
+      <section id="jurnal" class="section section--ice">
         <div class="container">
           <div class="section-header reveal">
-            <span class="section-kicker">Lokasi Asli Bali</span>
-            <h2 class="section-title">Destinasi &amp; <span class="text-gradient">Ruang Lestari</span></h2>
-            <p class="section-subtitle">
-              Tekan tombol <strong>Putar Info</strong> pada kartu destinasi untuk membalik kartu dan membuka panduan berpakaian, waktu ideal, serta tautan peta.
-            </p>
-          </div>
-
-          <div id="destinations-grid" class="card-grid card-grid--2 reveal"></div>
-        </div>
-      </section>
-
-      <!-- SEKSI 5: JURNAL EDUKASI & AKSI NYATA -->
-      <section id="jurnal" class="section section--white">
-        <div class="container">
-          <div class="section-header reveal">
-            <span class="section-kicker">Blog &amp; Edukasi</span>
+            <span class="section-kicker">Bacaan Pilihan</span>
             <h2 class="section-title">Jurnal &amp; <span class="text-gradient">Aksi Nyata</span></h2>
             <p class="section-subtitle">
-              Cari topik berdasarkan kata kunci, saring kategori, dan simpan artikel penting ke tab <strong>Tersimpan</strong>.
+              Saring topik menggunakan tombol kategori di bawah, lalu klik kartu untuk membaca artikel lengkap.
             </p>
-          </div>
-
-          <div class="search-box reveal">
-            <svg class="search-box__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              type="search"
-              id="search-input"
-              placeholder="Cari: pura, plastik, sampah, Tegalalang, regulasi..."
-              aria-label="Cari artikel jurnal"
-              autocomplete="off"
-            />
-            <button type="button" id="clear-search-btn" class="search-box__clear" aria-label="Hapus pencarian" hidden>&times;</button>
           </div>
 
           <div id="category-filters" class="filter-bar reveal" role="tablist" aria-label="Filter kategori artikel"></div>
-
           <div id="articles-grid" class="card-grid card-grid--2 reveal"></div>
-
-          <div id="articles-empty" class="empty-state" hidden>
-            <p id="empty-state-text">Tidak ada artikel yang cocok dengan kata kunci tersebut.</p>
-            <button type="button" id="reset-filter-btn" class="btn btn--outline btn--pill btn--sm ripple-target">
-              Tampilkan Semua
-            </button>
-          </div>
         </div>
       </section>
 
-      <!-- SEKSI 6: KONTAK RESMI & UMKM LOKAL -->
-      <section id="umkm" class="section section--ice">
-        <div class="container">
-          <div class="section-header reveal">
-            <span class="section-kicker">Direktori &amp; Layanan</span>
-            <h2 class="section-title">Kontak Resmi &amp; <span class="text-gradient">UMKM Lokal</span></h2>
-            <p class="section-subtitle">
-              Salin nomor layanan wisata atau informasi komunitas dalam satu klik.
-            </p>
-          </div>
-
-          <div id="umkm-grid" class="card-grid card-grid--2 reveal"></div>
-
-          <p class="disclaimer-note">
-            * Layanan Pemprov Bali menggunakan data resmi. Kartu UMKM lokal diberi label
-            <strong>contoh data demo</strong> agar mudah diganti dengan kontak mitra asli.
-          </p>
-        </div>
-      </section>
-
-      <!-- SEKSI 7: CHECKLIST WISATAWAN HIJAU -->
-      <section id="checklist" class="section section--white">
-        <div class="container">
-          <div class="section-header reveal">
-            <span class="section-kicker">Komitmen Aktif</span>
-            <h2 class="section-title">Checklist <span class="text-gradient">Wisatawan Hijau</span></h2>
-            <p class="section-subtitle">
-              Lengkapi hingga 100% untuk mengaktifkan animasi perayaan. Data tersimpan otomatis di browser Anda.
-            </p>
-          </div>
-
-          <div class="checklist-card reveal">
-            <div id="celebration-layer" class="celebration-layer" aria-hidden="true"></div>
-
-            <div class="checklist-progress">
-              <div class="checklist-progress__top">
-                <span class="checklist-progress__label">Progres Kesiapan</span>
-                <strong id="progress-text">0 dari 6 selesai (0%)</strong>
-              </div>
-              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
-                <div class="progress-fill" id="progress-bar-fill"></div>
-              </div>
-              <p id="progress-message" class="progress-message">
-                Mulai centang kebiasaan baik Anda untuk wisata Bali yang lebih bersih dan berbudaya.
+      <!-- SEKSI 7: KONTAK RESMI & DIREKTORI (HORIZONTAL SCROLL CAROUSEL) -->
+      <section id="kontak" class="section section--white">
+        <div class="container container--wide">
+          <div class="section-header section-header--split reveal">
+            <div>
+              <span class="section-kicker">Layanan &amp; Akses</span>
+              <h2 class="section-title">Kontak Resmi &amp; <span class="text-gradient">Direktori Bali</span></h2>
+              <p class="section-subtitle">
+                Geser ke samping untuk melihat kanal pelaporan resmi, portal kontribusi wisatawan, serta titik desa wisata.
               </p>
             </div>
 
-            <div id="checklist-list" class="checklist-list"></div>
-
-            <div class="checklist-footer">
-              <button type="button" id="reset-checklist-btn" class="btn btn--outline btn--pill btn--sm ripple-target">
-                Reset Checklist
+            <div class="carousel-controls" aria-label="Navigasi kontak resmi">
+              <button type="button" id="contacts-prev" class="carousel-btn" aria-label="Geser kontak ke kiri">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button type="button" id="contacts-next" class="carousel-btn" aria-label="Geser kontak ke kanan">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
               </button>
             </div>
           </div>
+
+          <div class="swipe-hint reveal" aria-hidden="true">
+            <span>Geser ke samping</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </div>
+
+          <div id="contacts-track" class="carousel-track carousel-track--contact reveal" aria-label="Kontak resmi dan direktori lokasi Bali"></div>
+          <div id="contacts-dots" class="carousel-dots" aria-label="Indikator kontak"></div>
         </div>
       </section>
 
-      <!-- SEKSI 8: CATATAN & TIPS WISATAWAN -->
-      <section id="catatan" class="section section--ice">
-        <div class="container">
-          <div class="section-header reveal">
-            <span class="section-kicker">Ruang Komunitas</span>
-            <h2 class="section-title">Catatan &amp; <span class="text-gradient">Tips Wisatawan</span></h2>
-            <p class="section-subtitle">
-              Bagikan satu kebiasaan baik selama berwisata di Bali (tersimpan lokal di perangkat Anda).
-            </p>
-          </div>
-
-          <div class="guestbook-wrap reveal">
-            <form id="note-form" class="note-form" novalidate>
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="note-name">Nama Anda</label>
-                  <input type="text" id="note-name" maxlength="40" placeholder="Misal: Kadek Surya" required />
-                </div>
-                <div class="form-group">
-                  <label for="note-place">Destinasi / Asal</label>
-                  <input type="text" id="note-place" maxlength="40" placeholder="Misal: Tegalalang" required />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="note-tag">Topik Tips</label>
-                <select id="note-tag">
-                  <option value="Minim Plastik">Minim Plastik</option>
-                  <option value="Etika Pura">Etika Pura</option>
-                  <option value="Pilah Sampah">Pilah Sampah</option>
-                  <option value="Dukung Lokal">Dukung Lokal</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="note-message">Pesan atau Tips Singkat</label>
-                <textarea id="note-message" rows="3" maxlength="220" placeholder="Tulis tips singkat ramah lingkungan..." required></textarea>
-              </div>
-
-              <div class="note-form__footer">
-                <span class="local-badge">Penyimpanan Lokal (Tanpa Backend)</span>
-                <button type="submit" class="btn btn--primary btn--pill ripple-target">
-                  Kirim Catatan
-                </button>
-              </div>
-            </form>
-
-            <div class="notes-header">
-              <h3>Tips Terbaru</h3>
-              <span id="notes-count" class="count-pill">3 catatan</span>
-            </div>
-
-            <div id="notes-list" class="notes-list"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- FOOTER -->
+      <!-- FOOTER BERSIH ALA WEBSITE PUBLIK -->
       <footer class="site-footer">
         <div class="container site-footer__inner">
           <div class="footer-brand">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-            </svg>
-            <span>JejakLestari Bali</span>
+            <span class="brand-mark brand-mark--lg" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="28" height="28" fill="none">
+                <path d="M18 46L32 14l14 32" stroke="rgba(186,230,253,0.5)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M32 17c8.2 5.4 11.4 13.8 6.4 20.6-3.3 4.5-9.2 5.4-13.2 2.4-4-3-4.6-9.1-1-14.4C26.4 22.2 29 19.1 32 17Z" fill="#ffffff" />
+                <path d="M15 47c6-4.6 12-4.6 17-0.5s11 4.1 17-0.5" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="footer-wordmark">
+              <strong>JejakLestari Bali</strong>
+              <small>Panduan Wisata Berkelanjutan &amp; Etika Budaya</small>
+            </span>
           </div>
+
           <p class="footer-desc">
             &ldquo;Datang sebagai tamu, jaga seperti rumah sendiri.&rdquo;
           </p>
+
+          <nav class="footer-links" aria-label="Tautan cepat">
+            <a href="#filosofi">Tri Hita Karana</a>
+            <a href="#destinasi">Destinasi</a>
+            <a href="#infografis">Infografis</a>
+            <a href="#jurnal">Jurnal</a>
+            <a href="#kontak">Kontak Resmi</a>
+          </nav>
+
           <p class="footer-credits">
-            Sumber foto lokasi &amp; ilustrasi: Wikimedia Commons (CC BY-SA). Seluruh foto dapat diganti dengan dokumentasi lokal di folder <code>assets/images/</code>.
+            Referensi kebijakan mengacu pada peraturan Pemerintah Provinsi Bali terkait pembatasan plastik sekali pakai, pengelolaan sampah berbasis sumber, dan tatanan wisatawan. Kredit fotografi: Wikimedia Commons (CC BY-SA).
           </p>
-          <p class="footer-meta">
-            &copy; 2026 JejakLestari Bali &bull; Sistem Informasi Pariwisata Berkelanjutan (Frontend) &bull; Politeknik Negeri Bali
-          </p>
+          <p class="footer-meta">&copy; 2026 JejakLestari Bali. Seluruh hak cipta dilindungi.</p>
         </div>
       </footer>
 
     </main>
   </div>
 
-  <!-- NAVIGASI FLOATING GLASS PILL -->
+  <!-- NAVIGASI FLOATING GLASS PILL DENGAN LOGO MINI -->
   <nav id="floating-nav" class="floating-nav" aria-label="Navigasi Utama">
+    <a href="#top" class="floating-nav__brand" aria-label="Kembali ke atas">
+      <span class="brand-mark brand-mark--xs" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="16" height="16" fill="none">
+          <path d="M32 17c8.2 5.4 11.4 13.8 6.4 20.6-3.3 4.5-9.2 5.4-13.2 2.4-4-3-4.6-9.1-1-14.4C26.4 22.2 29 19.1 32 17Z" fill="#ffffff" />
+          <path d="M15 47c6-4.6 12-4.6 17-0.5s11 4.1 17-0.5" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+      </span>
+    </a>
     <a href="#filosofi" class="floating-nav__item is-active" data-section="filosofi">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
       </svg>
       <span>Filosofi</span>
-    </a>
-    <a href="#etika" class="floating-nav__item" data-section="etika">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 2" />
-      </svg>
-      <span>Alur</span>
     </a>
     <a href="#destinasi" class="floating-nav__item" data-section="destinasi">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -359,22 +403,28 @@
       </svg>
       <span>Lokasi</span>
     </a>
+    <a href="#infografis" class="floating-nav__item" data-section="infografis">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 3v18h18" />
+        <path d="m19 9-5 5-4-4-3 3" />
+      </svg>
+      <span>Fakta</span>
+    </a>
     <a href="#jurnal" class="floating-nav__item" data-section="jurnal">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
       </svg>
       <span>Jurnal</span>
     </a>
-    <a href="#checklist" class="floating-nav__item" data-section="checklist">
+    <a href="#kontak" class="floating-nav__item" data-section="kontak">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m9 12 2 2 4-4" />
-        <rect x="3" y="3" width="18" height="18" rx="4" />
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z" />
       </svg>
-      <span>Checklist</span>
+      <span>Kontak</span>
     </a>
   </nav>
 
-  <!-- TOMBOL AMBIENCE SUARA ALAM (WEB AUDIO API) -->
+  <!-- TOMBOL AMBIENCE SUARA ALAM -->
   <button type="button" id="audio-btn" class="audio-btn" aria-label="Nyalakan suara suasana alam" aria-pressed="false" title="Suasana Alam (On/Off)">
     <svg class="audio-btn__icon-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M11 5 6 9H2v6h4l5 4V5Z" />
@@ -386,7 +436,7 @@
     </span>
   </button>
 
-  <!-- MODAL BACA ARTIKEL MODERN -->
+  <!-- MODAL BACA ARTIKEL -->
   <div id="article-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
     <div id="modal-backdrop" class="modal__backdrop"></div>
 
@@ -399,24 +449,30 @@
       </div>
 
       <div class="modal__content">
-        <div id="modal-meta" class="modal__meta"></div>
+        <div class="modal-brand-row">
+          <span class="brand-mark brand-mark--xs" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="15" height="15" fill="none">
+              <path d="M32 17c8.2 5.4 11.4 13.8 6.4 20.6-3.3 4.5-9.2 5.4-13.2 2.4-4-3-4.6-9.1-1-14.4C26.4 22.2 29 19.1 32 17Z" fill="#ffffff" />
+              <path d="M15 47c6-4.6 12-4.6 17-0.5s11 4.1 17-0.5" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span id="modal-meta" class="modal__meta"></span>
+        </div>
+
         <h2 id="modal-title" class="modal__title"></h2>
         <p id="modal-source" class="modal__source"></p>
 
         <div id="modal-body" class="modal__body"></div>
 
         <div class="modal__actions">
-          <button type="button" id="modal-bookmark-btn" class="btn btn--outline btn--pill btn--sm ripple-target">
-            Simpan Artikel
-          </button>
           <button type="button" id="modal-copy-btn" class="btn btn--primary btn--pill btn--sm ripple-target">
             Salin Ringkasan
           </button>
         </div>
 
         <div class="modal__nav">
-          <button type="button" id="modal-prev-btn" class="link-btn">&larr; Sebelumnya</button>
-          <button type="button" id="modal-next-btn" class="link-btn">Berikutnya &rarr;</button>
+          <button type="button" id="modal-prev-btn" class="link-btn">&larr; Artikel Sebelumnya</button>
+          <button type="button" id="modal-next-btn" class="link-btn">Artikel Berikutnya &rarr;</button>
         </div>
       </div>
     </div>

@@ -1,49 +1,24 @@
 /* =========================================================
-   JEJAKLESTARI BALI — LOGIKA INTERAKTIF & ANIMASI MODERN
-   Tanpa backend: state tersimpan di localStorage browser
+   JEJAKLESTARI BALI — INTERAKSI INFOGRAFIS PURE FRONTEND
+   Tanpa form, tanpa input teks, dan tanpa penyimpanan server.
 ========================================================= */
-
-const STORAGE_KEYS = {
-  bookmarks: "jejaklestari_bookmarks_v2",
-  checklist: "jejaklestari_checklist_v2",
-  notes: "jejaklestari_notes_v2"
-};
 
 const state = {
   activeCategory: "Semua",
-  searchQuery: "",
+  activeTabDD: Object.keys(DOS_DONTS_DATA)[0],
+  factIndex: 0,
+  slideIndex: 0,
+  slidePaused: false,
+  slideTimer: null,
   currentArticleId: null,
-  bookmarks: loadJSON(STORAGE_KEYS.bookmarks, []),
-  checklist: loadJSON(STORAGE_KEYS.checklist, []),
-  notes: loadJSON(STORAGE_KEYS.notes, DEFAULT_NOTES),
   audioCtx: null,
   audioGain: null,
-  isPlaying: false,
-  wasCompleted: false
+  isPlaying: false
 };
 
 /* =========================================================
-   UTILITAS
+   UTILITAS UMUM
 ========================================================= */
-function loadJSON(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveJSON(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Abaikan jika browser membatasi storage
-  }
-}
-
 function escapeHTML(text) {
   const div = document.createElement("div");
   div.textContent = text;
@@ -57,7 +32,7 @@ function showToast(message) {
   toast.textContent = message;
   toast.classList.add("is-visible");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2400);
+  toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
 }
 
 async function copyText(text, successMessage = "Berhasil disalin!") {
@@ -75,29 +50,24 @@ async function copyText(text, successMessage = "Berhasil disalin!") {
   }
 }
 
-// Fallback gambar aman jika jaringan offline / Wikimedia lambat
 function bindImageFallbacks(root = document) {
   root.querySelectorAll("img[data-fallback]").forEach((img) => {
     if (img.dataset.boundFallback === "1") return;
     img.dataset.boundFallback = "1";
-
-    const applyFallback = () => {
+    const apply = () => {
       if (img.dataset.fallbackApplied === "1") return;
       img.dataset.fallbackApplied = "1";
       img.src = img.dataset.fallback;
     };
-
-    img.addEventListener("error", applyFallback);
-    if (img.complete && img.naturalWidth === 0) applyFallback();
+    img.addEventListener("error", apply);
+    if (img.complete && img.naturalWidth === 0) apply();
   });
 }
 
-// Efek Ripple pada tombol saat diklik
 function initRippleEffect() {
   document.addEventListener("click", (e) => {
     const target = e.target.closest(".ripple-target");
     if (!target) return;
-
     const rect = target.getBoundingClientRect();
     const size = Math.max(rect.width, rect.height);
     const circle = document.createElement("span");
@@ -106,37 +76,31 @@ function initRippleEffect() {
     circle.style.height = `${size}px`;
     circle.style.left = `${e.clientX - rect.left - size / 2}px`;
     circle.style.top = `${e.clientY - rect.top - size / 2}px`;
-
     target.appendChild(circle);
     circle.addEventListener("animationend", () => circle.remove());
   });
 }
 
-// Efek 3D Tilt hover untuk kartu modern (khusus perangkat pointer/mouse)
 function bindTiltCards(root = document) {
   if (!window.matchMedia("(pointer: fine)").matches) return;
-
   root.querySelectorAll(".tilt-card").forEach((card) => {
     if (card.dataset.tiltBound === "1") return;
     card.dataset.tiltBound = "1";
-
     card.addEventListener("mousemove", (e) => {
       const rect = card.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width;
       const y = (e.clientY - rect.top) / rect.height;
-      const rotateY = (x - 0.5) * 9;
-      const rotateX = (0.5 - y) * 9;
+      const rotateY = (x - 0.5) * 8;
+      const rotateX = (0.5 - y) * 8;
       card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
     });
-
     card.addEventListener("mouseleave", () => {
       card.style.transform = "";
     });
   });
 }
 
-// Animasi hitung angka statistik Hero
-function animateCounter(el, targetValue, duration = 900) {
+function animateCounter(el, targetValue, duration = 850) {
   if (!el) return;
   const startTime = performance.now();
   const step = (now) => {
@@ -149,21 +113,174 @@ function animateCounter(el, targetValue, duration = 900) {
 }
 
 /* =========================================================
-   HERO & STAT COUNTER
+   HERO SLIDESHOW OTOMATIS + KONTROL
 ========================================================= */
-function initHero() {
-  const heroImg = document.getElementById("hero-bg-img");
-  heroImg.dataset.fallback = SITE_CONFIG.heroFallback;
-  heroImg.src = SITE_CONFIG.heroImage || SITE_CONFIG.heroFallback;
-  bindImageFallbacks(document.querySelector(".sticky-panel"));
+function initHeroSlideshow() {
+  const wrap = document.getElementById("hero-slideshow");
+  const locationEl = document.getElementById("slideshow-location");
+  const dotsWrap = document.getElementById("slideshow-dots");
+  const progressBar = document.getElementById("slideshow-progress");
+  const prevBtn = document.getElementById("slide-prev-btn");
+  const nextBtn = document.getElementById("slide-next-btn");
+  const toggleBtn = document.getElementById("slide-toggle-btn");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  animateCounter(document.getElementById("stat-articles"), ARTICLES_DATA.length, 850);
-  animateCounter(document.getElementById("stat-destinations"), DESTINATIONS_DATA.length, 950);
-  animateCounter(document.getElementById("stat-pillars"), PILLARS_DATA.length, 750);
+  wrap.innerHTML = HERO_SLIDES.map((s, idx) => `
+    <img
+      class="hero-slide ${idx === 0 ? "is-active" : ""}"
+      src="${s.image}"
+      data-fallback="${s.fallback}"
+      alt="${escapeHTML(s.label)}"
+      referrerpolicy="no-referrer"
+    />
+  `).join("");
+  bindImageFallbacks(wrap);
+
+  dotsWrap.innerHTML = HERO_SLIDES.map((s, idx) => `
+    <button
+      type="button"
+      class="slideshow-dot ${idx === 0 ? "is-active" : ""}"
+      aria-label="Tampilkan ${escapeHTML(s.label)}"
+      data-slide-idx="${idx}"
+    ></button>
+  `).join("");
+
+  const slideImgs = wrap.querySelectorAll(".hero-slide");
+  const dots = dotsWrap.querySelectorAll(".slideshow-dot");
+
+  function restartProgress() {
+    progressBar.classList.remove("is-running", "is-paused");
+    void progressBar.offsetWidth;
+    if (!state.slidePaused && !reduceMotion) {
+      progressBar.classList.add("is-running");
+    }
+  }
+
+  function showSlide(nextIdx) {
+    state.slideIndex = (nextIdx + HERO_SLIDES.length) % HERO_SLIDES.length;
+    slideImgs.forEach((img, i) => img.classList.toggle("is-active", i === state.slideIndex));
+    dots.forEach((dot, i) => dot.classList.toggle("is-active", i === state.slideIndex));
+    locationEl.textContent = HERO_SLIDES[state.slideIndex].label;
+    restartProgress();
+  }
+
+  function scheduleAuto() {
+    clearInterval(state.slideTimer);
+    if (state.slidePaused || reduceMotion) return;
+    state.slideTimer = setInterval(() => showSlide(state.slideIndex + 1), 5200);
+  }
+
+  prevBtn.addEventListener("click", () => {
+    showSlide(state.slideIndex - 1);
+    scheduleAuto();
+  });
+
+  nextBtn.addEventListener("click", () => {
+    showSlide(state.slideIndex + 1);
+    scheduleAuto();
+  });
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      showSlide(Number(dot.dataset.slideIdx));
+      scheduleAuto();
+    });
+  });
+
+  toggleBtn.addEventListener("click", () => {
+    state.slidePaused = !state.slidePaused;
+    toggleBtn.classList.toggle("is-paused", state.slidePaused);
+    toggleBtn.setAttribute("aria-pressed", String(state.slidePaused));
+    toggleBtn.setAttribute("aria-label", state.slidePaused ? "Putar slideshow" : "Jeda slideshow");
+    if (state.slidePaused) {
+      clearInterval(state.slideTimer);
+      progressBar.classList.add("is-paused");
+    } else {
+      restartProgress();
+      scheduleAuto();
+    }
+  });
+
+  animateCounter(document.getElementById("stat-articles"), ARTICLES_DATA.length, 800);
+  animateCounter(document.getElementById("stat-destinations"), DESTINATIONS_DATA.length, 900);
+  animateCounter(document.getElementById("stat-facts"), FACTS_DATA.length, 750);
+
+  showSlide(0);
+  scheduleAuto();
 }
 
 /* =========================================================
-   TRI HITA KARANA — 3D FLIP BOXES SAAT DIKLIK
+   HORIZONTAL SCROLL CAROUSEL HELPER
+========================================================= */
+function initCarousel({ trackId, prevId, nextId, dotsId, labelPrefix }) {
+  const track = document.getElementById(trackId);
+  const prevBtn = document.getElementById(prevId);
+  const nextBtn = document.getElementById(nextId);
+  const dotsWrap = document.getElementById(dotsId);
+  if (!track) return;
+
+  const slides = Array.from(track.children);
+  if (slides.length === 0) return;
+
+  if (dotsWrap) {
+    dotsWrap.innerHTML = slides.map((_, i) => `
+      <button type="button" class="carousel-dot ${i === 0 ? "is-active" : ""}" aria-label="${escapeHTML(labelPrefix)} ${i + 1}" data-index="${i}"></button>
+    `).join("");
+  }
+
+  const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll(".carousel-dot")) : [];
+
+  const updateState = () => {
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    if (prevBtn) prevBtn.disabled = track.scrollLeft <= 4;
+    if (nextBtn) nextBtn.disabled = track.scrollLeft >= maxScroll - 4;
+
+    if (dots.length > 0) {
+      const origin = track.scrollLeft + track.offsetLeft;
+      let activeIdx = 0;
+      let bestDist = Infinity;
+      slides.forEach((slide, i) => {
+        const dist = Math.abs(slide.offsetLeft - origin);
+        if (dist < bestDist) {
+          bestDist = dist;
+          activeIdx = i;
+        }
+      });
+      if (track.scrollLeft >= maxScroll - 6) activeIdx = slides.length - 1;
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === activeIdx));
+    }
+  };
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      const step = Math.max(track.clientWidth * 0.8, 260);
+      track.scrollBy({ left: -step, behavior: "smooth" });
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      const step = Math.max(track.clientWidth * 0.8, 260);
+      track.scrollBy({ left: step, behavior: "smooth" });
+    });
+  }
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const idx = Number(dot.dataset.index);
+      const target = slides[idx];
+      if (!target) return;
+      track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: "smooth" });
+    });
+  });
+
+  track.addEventListener("scroll", updateState, { passive: true });
+  window.addEventListener("resize", updateState);
+  updateState();
+}
+
+/* =========================================================
+   TRI HITA KARANA — 3D FLIP
 ========================================================= */
 function renderHarmony() {
   const container = document.getElementById("harmony-grid");
@@ -187,35 +304,31 @@ function renderHarmony() {
           <div>
             <p class="harmony-face-back__label">${escapeHTML(item.backLabel)}</p>
             <h4>${escapeHTML(item.backTitle)}</h4>
-            <ul>
-              ${item.tips.map((tip) => `<li>${escapeHTML(tip)}</li>`).join("")}
-            </ul>
+            <ul>${item.tips.map((tip) => `<li>${escapeHTML(tip)}</li>`).join("")}</ul>
           </div>
-          <span class="flip-back-hint">
-            &#8634; Klik lagi untuk kembali
-          </span>
+          <span class="flip-back-hint">&#8634; Klik untuk kembali</span>
         </div>
       </div>
     </div>
   `).join("");
 
   container.querySelectorAll(".flip-card").forEach((card) => {
-    const toggleFlip = () => {
+    const toggle = () => {
       const flipped = card.classList.toggle("is-flipped");
       card.setAttribute("aria-pressed", String(flipped));
     };
-    card.addEventListener("click", toggleFlip);
+    card.addEventListener("click", toggle);
     card.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        toggleFlip();
+        toggle();
       }
     });
   });
 }
 
 /* =========================================================
-   PILAR WISATA — 3D TILT + SPIN ICON + FILTER
+   PILAR WISATA — TILT + SPIN ICON
 ========================================================= */
 function renderPillars() {
   const container = document.getElementById("pillars-grid");
@@ -235,19 +348,13 @@ function renderPillars() {
       card.classList.remove("is-spinning");
       void card.offsetWidth;
       card.classList.add("is-spinning");
-
       state.activeCategory = card.dataset.category;
-      state.searchQuery = "";
-      document.getElementById("search-input").value = "";
-      document.getElementById("clear-search-btn").hidden = true;
       renderFilters();
       renderArticles();
-
       setTimeout(() => {
         document.getElementById("jurnal").scrollIntoView({ behavior: "smooth" });
-      }, 260);
+      }, 240);
     };
-
     card.addEventListener("click", activate);
     card.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -259,7 +366,295 @@ function renderPillars() {
 }
 
 /* =========================================================
-   LINIMASA ALUR PERJALANAN (KLIK UNTUK SOROT & PUTAR BADGE)
+   DESTINASI — HORIZONTAL CAROUSEL + 3D FLIP
+========================================================= */
+function downloadDestinationICS(dest) {
+  const now = new Date();
+  const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const yyyy = nextWeek.getFullYear();
+  const mm = String(nextWeek.getMonth() + 1).padStart(2, "0");
+  const dd = String(nextWeek.getDate()).padStart(2, "0");
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//JejakLestari Bali//Panduan//ID",
+    "BEGIN:VEVENT",
+    `UID:${dest.id}@jejaklestari-bali`,
+    `DTSTART:${yyyy}${mm}${dd}T080000`,
+    `DTEND:${yyyy}${mm}${dd}T103000`,
+    `SUMMARY:Kunjungan Lestari - ${dest.name}`,
+    `LOCATION:${dest.name}, ${dest.area}`,
+    `DESCRIPTION:${dest.description} | Panduan: ${dest.dressCode}`,
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `jejaklestari-${dest.id}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  showToast(`Jadwal ${dest.name} diunduh (.ics)`);
+}
+
+function renderDestinations() {
+  const track = document.getElementById("destinations-track");
+  track.innerHTML = DESTINATIONS_DATA.map((dest) => `
+    <div class="carousel-slide">
+      <div class="flip-card" data-dest-card="${escapeHTML(dest.id)}">
+        <div class="flip-card__inner">
+          <article class="flip-card__face dest-front">
+            <div class="card__media">
+              <img
+                src="${dest.image}"
+                data-fallback="${dest.fallbackArt}"
+                alt="${escapeHTML(dest.name)}"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+              <span class="card__badge">${escapeHTML(dest.badge)}</span>
+            </div>
+            <div class="card__body">
+              <div class="card__meta"><span>${escapeHTML(dest.area)}</span></div>
+              <h3 class="card__title">${escapeHTML(dest.name)}</h3>
+              <p class="card__desc">${escapeHTML(dest.description)}</p>
+              <div class="card__actions">
+                <button type="button" class="btn btn--primary btn--pill btn--sm ripple-target">
+                  Putar Info &#8635;
+                </button>
+                <a class="btn btn--outline btn--pill btn--sm ripple-target js-stop-flip" href="${dest.mapsUrl}" target="_blank" rel="noopener noreferrer">
+                  Maps
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="flip-card__face flip-card__back dest-back">
+            <div>
+              <div class="dest-back__top">
+                <div>
+                  <p class="dest-back__eyebrow">Panduan Lokasi</p>
+                  <h3 class="dest-back__title">${escapeHTML(dest.name)}</h3>
+                </div>
+                <button type="button" class="flip-close-btn" aria-label="Kembali ke foto ${escapeHTML(dest.name)}">&#8634;</button>
+              </div>
+              <ul class="dest-info-list">
+                <li><strong>Etika &amp; Pakaian</strong>${escapeHTML(dest.dressCode)}</li>
+                <li><strong>Waktu Ideal</strong>${escapeHTML(dest.bestTime)}</li>
+                <li><strong>Keunggulan Lestari</strong>${escapeHTML(dest.highlight)}</li>
+              </ul>
+              <p class="dest-credit">${escapeHTML(dest.credit)}</p>
+            </div>
+            <div class="card__actions">
+              <a class="btn btn--light btn--pill btn--sm ripple-target js-stop-flip" href="${dest.mapsUrl}" target="_blank" rel="noopener noreferrer">
+                Buka Maps
+              </a>
+              <button type="button" class="btn btn--glass btn--pill btn--sm ripple-target js-save-ics js-stop-flip" data-id="${escapeHTML(dest.id)}">
+                Simpan .ics
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  bindImageFallbacks(track);
+
+  track.querySelectorAll(".flip-card").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".js-stop-flip")) return;
+      card.classList.toggle("is-flipped");
+    });
+  });
+
+  track.querySelectorAll(".js-save-ics").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const dest = DESTINATIONS_DATA.find((d) => d.id === btn.dataset.id);
+      if (dest) downloadDestinationICS(dest);
+    });
+  });
+
+  initCarousel({
+    trackId: "destinations-track",
+    prevId: "dest-prev",
+    nextId: "dest-next",
+    dotsId: "dest-dots",
+    labelPrefix: "Lihat destinasi"
+  });
+}
+
+/* =========================================================
+   ATLAS DAMPAK: RING SVG, DO'S & DON'TS, & DEK FAKTA
+========================================================= */
+function renderInfographicRings() {
+  const container = document.getElementById("infographic-rings");
+  const radius = 36;
+  const circumference = 2 * Math.PI * radius;
+
+  container.innerHTML = INFOGRAPHIC_RINGS.map((item) => `
+    <article class="ring-card">
+      <div class="ring-svg-wrap">
+        <svg class="ring-svg" viewBox="0 0 92 92" aria-hidden="true">
+          <circle class="ring-bg" cx="46" cy="46" r="${radius}" />
+          <circle
+            class="ring-fg"
+            cx="46"
+            cy="46"
+            r="${radius}"
+            stroke="${item.color}"
+            stroke-dasharray="${circumference.toFixed(2)}"
+            stroke-dashoffset="${circumference.toFixed(2)}"
+            data-target-offset="${(circumference * (1 - item.progress / 100)).toFixed(2)}"
+          />
+        </svg>
+        <div class="ring-center-val">${escapeHTML(item.value)}</div>
+      </div>
+      <h3>${escapeHTML(item.title)}</h3>
+      <p>${escapeHTML(item.desc)}</p>
+    </article>
+  `).join("");
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        container.querySelectorAll(".ring-fg").forEach((circle, idx) => {
+          setTimeout(() => {
+            circle.style.strokeDashoffset = circle.dataset.targetOffset;
+          }, idx * 120);
+        });
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.25 }
+  );
+
+  observer.observe(container);
+}
+
+function renderDosDonts() {
+  const tabsWrap = document.getElementById("dd-tabs");
+  const contentWrap = document.getElementById("dd-content");
+  const keys = Object.keys(DOS_DONTS_DATA);
+
+  const renderPanel = () => {
+    const data = DOS_DONTS_DATA[state.activeTabDD];
+    contentWrap.style.animation = "none";
+    void contentWrap.offsetWidth;
+    contentWrap.style.animation = "";
+
+    contentWrap.innerHTML = `
+      <div class="dd-box dd-box--do">
+        <h4 class="dd-box__title"><span>✓</span> Dianjurkan (Do's)</h4>
+        <ul>${data.dos.map((d) => `<li><span class="dd-marker">✓</span><span>${escapeHTML(d)}</span></li>`).join("")}</ul>
+      </div>
+      <div class="dd-box dd-box--dont">
+        <h4 class="dd-box__title"><span>×</span> Hindari (Don'ts)</h4>
+        <ul>${data.donts.map((d) => `<li><span class="dd-marker">×</span><span>${escapeHTML(d)}</span></li>`).join("")}</ul>
+      </div>
+    `;
+  };
+
+  tabsWrap.innerHTML = keys.map((k) => `
+    <button
+      type="button"
+      class="dd-tab ripple-target ${state.activeTabDD === k ? "is-active" : ""}"
+      role="tab"
+      aria-selected="${state.activeTabDD === k}"
+      data-dd-key="${escapeHTML(k)}"
+    >${escapeHTML(k)}</button>
+  `).join("");
+
+  tabsWrap.querySelectorAll(".dd-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeTabDD = btn.dataset.ddKey;
+      tabsWrap.querySelectorAll(".dd-tab").forEach((b) => {
+        const active = b.dataset.ddKey === state.activeTabDD;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      renderPanel();
+    });
+  });
+
+  renderPanel();
+}
+
+function initFactDeck() {
+  const cardEl = document.getElementById("fact-card");
+  const counterEl = document.getElementById("fact-counter");
+  const dotsWrap = document.getElementById("fact-dots");
+  const prevBtn = document.getElementById("fact-prev-btn");
+  const nextBtn = document.getElementById("fact-next-btn");
+  const shuffleBtn = document.getElementById("fact-shuffle-btn");
+
+  dotsWrap.innerHTML = FACTS_DATA.map((_, i) => `
+    <button type="button" class="carousel-dot ${i === 0 ? "is-active" : ""}" aria-label="Fakta ${i + 1}" data-fact-idx="${i}"></button>
+  `).join("");
+  const dots = dotsWrap.querySelectorAll(".carousel-dot");
+
+  function renderFact(animate = true) {
+    const f = FACTS_DATA[state.factIndex];
+    const inject = () => {
+      cardEl.innerHTML = `
+        <span class="fact-badge">${escapeHTML(f.badge)}</span>
+        <h4>${escapeHTML(f.title)}</h4>
+        <p>${escapeHTML(f.text)}</p>
+      `;
+      counterEl.textContent = `${state.factIndex + 1} / ${FACTS_DATA.length}`;
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === state.factIndex));
+    };
+
+    if (!animate) {
+      inject();
+      return;
+    }
+
+    cardEl.classList.add("is-swapping");
+    setTimeout(() => {
+      inject();
+      cardEl.classList.remove("is-swapping");
+    }, 200);
+  }
+
+  prevBtn.addEventListener("click", () => {
+    state.factIndex = (state.factIndex - 1 + FACTS_DATA.length) % FACTS_DATA.length;
+    renderFact(true);
+  });
+
+  nextBtn.addEventListener("click", () => {
+    state.factIndex = (state.factIndex + 1) % FACTS_DATA.length;
+    renderFact(true);
+  });
+
+  shuffleBtn.addEventListener("click", () => {
+    let next = state.factIndex;
+    while (next === state.factIndex && FACTS_DATA.length > 1) {
+      next = Math.floor(Math.random() * FACTS_DATA.length);
+    }
+    state.factIndex = next;
+    renderFact(true);
+  });
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      state.factIndex = Number(dot.dataset.factIdx);
+      renderFact(true);
+    });
+  });
+
+  renderFact(false);
+}
+
+/* =========================================================
+   LINIMASA ALUR PERJALANAN
 ========================================================= */
 function renderTimeline() {
   const container = document.getElementById("timeline-list");
@@ -297,157 +692,19 @@ function renderTimeline() {
 }
 
 /* =========================================================
-   DESTINASI — FOTO ASLI LOKASI + 3D FLIP INTERAKTIF
-========================================================= */
-function downloadDestinationICS(dest) {
-  const now = new Date();
-  const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  const yyyy = nextWeek.getFullYear();
-  const mm = String(nextWeek.getMonth() + 1).padStart(2, "0");
-  const dd = String(nextWeek.getDate()).padStart(2, "0");
-  const start = `${yyyy}${mm}${dd}T080000`;
-  const end = `${yyyy}${mm}${dd}T103000`;
-
-  const ics = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//JejakLestari Bali//Green Tourism//ID",
-    "BEGIN:VEVENT",
-    `UID:${dest.id}@jejaklestari-bali`,
-    `DTSTART:${start}`,
-    `DTEND:${end}`,
-    `SUMMARY:Kunjungan Lestari - ${dest.name}`,
-    `LOCATION:${dest.name}, ${dest.area}`,
-    `DESCRIPTION:${dest.description} | Panduan: ${dest.dressCode}`,
-    "END:VEVENT",
-    "END:VCALENDAR"
-  ].join("\r\n");
-
-  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `jejaklestari-${dest.id}.ics`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-  showToast(`Jadwal ${dest.name} diunduh (.ics)`);
-}
-
-function renderDestinations() {
-  const container = document.getElementById("destinations-grid");
-  container.innerHTML = DESTINATIONS_DATA.map((dest) => `
-    <div class="flip-card" data-dest-card="${escapeHTML(dest.id)}">
-      <div class="flip-card__inner">
-        <!-- SISI DEPAN: FOTO LOKASI & RINGKASAN -->
-        <article class="flip-card__face dest-front">
-          <div class="card__media">
-            <img
-              src="${dest.image}"
-              data-fallback="${dest.fallbackArt}"
-              alt="${escapeHTML(dest.name)}"
-              loading="lazy"
-              referrerpolicy="no-referrer"
-            />
-            <span class="card__badge">${escapeHTML(dest.badge)}</span>
-          </div>
-          <div class="card__body">
-            <div class="card__meta">
-              <span>${escapeHTML(dest.area)}</span>
-            </div>
-            <h3 class="card__title">${escapeHTML(dest.name)}</h3>
-            <p class="card__desc">${escapeHTML(dest.description)}</p>
-            <div class="card__actions">
-              <button type="button" class="btn btn--primary btn--pill btn--sm ripple-target js-flip-dest">
-                Putar Info &#8635;
-              </button>
-              <a class="btn btn--outline btn--pill btn--sm ripple-target js-stop-flip" href="${dest.mapsUrl}" target="_blank" rel="noopener noreferrer">
-                Maps
-              </a>
-            </div>
-          </div>
-        </article>
-
-        <!-- SISI BELAKANG: PANDUAN ETIKA & JADWAL -->
-        <article class="flip-card__face flip-card__back dest-back">
-          <div>
-            <div class="dest-back__top">
-              <div>
-                <p class="dest-back__eyebrow">Panduan Lokasi</p>
-                <h3 class="dest-back__title">${escapeHTML(dest.name)}</h3>
-              </div>
-              <button type="button" class="flip-close-btn js-flip-dest" aria-label="Kembali ke foto ${escapeHTML(dest.name)}">
-                &#8634;
-              </button>
-            </div>
-
-            <ul class="dest-info-list">
-              <li>
-                <strong>Etika &amp; Pakaian</strong>
-                ${escapeHTML(dest.dressCode)}
-              </li>
-              <li>
-                <strong>Waktu Kunjungan Ideal</strong>
-                ${escapeHTML(dest.bestTime)}
-              </li>
-              <li>
-                <strong>Keunggulan Lestari</strong>
-                ${escapeHTML(dest.highlight)}
-              </li>
-            </ul>
-            <p class="dest-credit">${escapeHTML(dest.credit)}</p>
-          </div>
-
-          <div class="card__actions">
-            <a class="btn btn--light btn--pill btn--sm ripple-target js-stop-flip" href="${dest.mapsUrl}" target="_blank" rel="noopener noreferrer">
-              Buka Maps
-            </a>
-            <button type="button" class="btn btn--glass btn--pill btn--sm ripple-target js-save-ics js-stop-flip" data-id="${escapeHTML(dest.id)}">
-              Simpan .ics
-            </button>
-          </div>
-        </article>
-      </div>
-    </div>
-  `).join("");
-
-  bindImageFallbacks(container);
-
-  container.querySelectorAll(".flip-card").forEach((card) => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest(".js-stop-flip")) return;
-      card.classList.toggle("is-flipped");
-    });
-  });
-
-  container.querySelectorAll(".js-save-ics").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const dest = DESTINATIONS_DATA.find((d) => d.id === btn.dataset.id);
-      if (dest) downloadDestinationICS(dest);
-    });
-  });
-}
-
-/* =========================================================
-   JURNAL, FILTER, PENCARIAN & BOOKMARK
+   JURNAL & FILTER KATEGORI (TOMBOL, TANPA INPUT TEKS)
 ========================================================= */
 function renderFilters() {
   const container = document.getElementById("category-filters");
-  const allTabs = [...CATEGORIES, "Tersimpan"];
-
-  container.innerHTML = allTabs.map((cat) => {
-    const activeClass = state.activeCategory === cat ? "is-active" : "";
-    const countBadge = cat === "Tersimpan"
-      ? `<span class="pill-count">${state.bookmarks.length}</span>`
-      : "";
-    return `
-      <button type="button" class="filter-pill ripple-target ${activeClass}" role="tab" aria-selected="${state.activeCategory === cat}" data-category="${escapeHTML(cat)}">
-        <span>${escapeHTML(cat)}</span>${countBadge}
-      </button>
-    `;
-  }).join("");
+  container.innerHTML = CATEGORIES.map((cat) => `
+    <button
+      type="button"
+      class="filter-pill ripple-target ${state.activeCategory === cat ? "is-active" : ""}"
+      role="tab"
+      aria-selected="${state.activeCategory === cat}"
+      data-category="${escapeHTML(cat)}"
+    >${escapeHTML(cat)}</button>
+  `).join("");
 
   container.querySelectorAll(".filter-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
@@ -458,154 +715,52 @@ function renderFilters() {
   });
 }
 
-function getFilteredArticles() {
-  const q = state.searchQuery.trim().toLowerCase();
-  return ARTICLES_DATA.filter((article) => {
-    const matchCategory =
-      state.activeCategory === "Semua"
-        ? true
-        : state.activeCategory === "Tersimpan"
-          ? state.bookmarks.includes(article.id)
-          : article.category === state.activeCategory;
-
-    const matchSearch = !q
-      || article.title.toLowerCase().includes(q)
-      || article.excerpt.toLowerCase().includes(q)
-      || article.category.toLowerCase().includes(q)
-      || article.source.toLowerCase().includes(q);
-
-    return matchCategory && matchSearch;
-  });
-}
-
-function toggleBookmark(articleId) {
-  const idx = state.bookmarks.indexOf(articleId);
-  if (idx >= 0) {
-    state.bookmarks.splice(idx, 1);
-    showToast("Dihapus dari daftar Tersimpan");
-  } else {
-    state.bookmarks.push(articleId);
-    showToast("Artikel disimpan untuk dibaca nanti");
-  }
-  saveJSON(STORAGE_KEYS.bookmarks, state.bookmarks);
-  renderFilters();
-  renderArticles();
-  updateModalBookmarkButton();
-}
-
 function renderArticles() {
   const grid = document.getElementById("articles-grid");
-  const emptyState = document.getElementById("articles-empty");
-  const emptyText = document.getElementById("empty-state-text");
-  const list = getFilteredArticles();
+  const list = state.activeCategory === "Semua"
+    ? ARTICLES_DATA
+    : ARTICLES_DATA.filter((a) => a.category === state.activeCategory);
 
-  if (list.length === 0) {
-    grid.innerHTML = "";
-    emptyState.hidden = false;
-    emptyText.textContent = state.activeCategory === "Tersimpan"
-      ? "Belum ada artikel tersimpan. Tekan ikon pita pada kartu artikel untuk menyimpannya."
-      : "Tidak ada artikel yang cocok dengan kata kunci atau filter tersebut.";
-    return;
-  }
-
-  emptyState.hidden = true;
-  grid.innerHTML = list.map((article) => {
-    const isSaved = state.bookmarks.includes(article.id);
-    return `
-      <article class="card tilt-card">
-        <div class="card__media">
-          <img
-            src="${article.image}"
-            data-fallback="${article.fallbackArt}"
-            alt="${escapeHTML(article.title)}"
-            loading="lazy"
-            referrerpolicy="no-referrer"
-          />
-          <span class="card__badge">${escapeHTML(article.tag)}</span>
-          <button
-            type="button"
-            class="bookmark-btn ${isSaved ? "is-saved" : ""}"
-            data-bookmark="${escapeHTML(article.id)}"
-            aria-label="${isSaved ? "Hapus simpanan artikel" : "Simpan artikel"}"
-            title="${isSaved ? "Tersimpan" : "Simpan Artikel"}"
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-            </svg>
+  grid.innerHTML = list.map((article) => `
+    <article class="card tilt-card">
+      <div class="card__media">
+        <img
+          src="${article.image}"
+          data-fallback="${article.fallbackArt}"
+          alt="${escapeHTML(article.title)}"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+        />
+        <span class="card__badge">${escapeHTML(article.tag)}</span>
+      </div>
+      <div class="card__body">
+        <div class="card__meta">
+          <span>${escapeHTML(article.category)}</span>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span>${escapeHTML(article.readTime)}</span>
+        </div>
+        <h3 class="card__title">${escapeHTML(article.title)}</h3>
+        <p class="card__desc card__excerpt">${escapeHTML(article.excerpt)}</p>
+        <div class="card__actions">
+          <button type="button" class="btn btn--outline btn--pill btn--sm ripple-target js-read-article" data-id="${escapeHTML(article.id)}">
+            Baca Artikel &rarr;
           </button>
         </div>
-        <div class="card__body">
-          <div class="card__meta">
-            <span>${escapeHTML(article.category)}</span>
-            <span class="meta-dot" aria-hidden="true"></span>
-            <span>${escapeHTML(article.readTime)}</span>
-          </div>
-          <h3 class="card__title">${escapeHTML(article.title)}</h3>
-          <p class="card__desc card__excerpt">${escapeHTML(article.excerpt)}</p>
-          <div class="card__actions">
-            <button type="button" class="btn btn--outline btn--pill btn--sm ripple-target js-read-article" data-id="${escapeHTML(article.id)}">
-              Baca Panduan &rarr;
-            </button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
+      </div>
+    </article>
+  `).join("");
 
   bindImageFallbacks(grid);
   bindTiltCards(grid);
-
-  grid.querySelectorAll("[data-bookmark]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleBookmark(btn.dataset.bookmark);
-    });
-  });
 
   grid.querySelectorAll(".js-read-article").forEach((btn) => {
     btn.addEventListener("click", () => openArticleModal(btn.dataset.id));
   });
 }
 
-function initSearch() {
-  const input = document.getElementById("search-input");
-  const clearBtn = document.getElementById("clear-search-btn");
-  const resetBtn = document.getElementById("reset-filter-btn");
-
-  input.addEventListener("input", () => {
-    state.searchQuery = input.value;
-    clearBtn.hidden = input.value.length === 0;
-    renderArticles();
-  });
-
-  clearBtn.addEventListener("click", () => {
-    input.value = "";
-    state.searchQuery = "";
-    clearBtn.hidden = true;
-    input.focus();
-    renderArticles();
-  });
-
-  resetBtn.addEventListener("click", () => {
-    input.value = "";
-    state.searchQuery = "";
-    state.activeCategory = "Semua";
-    clearBtn.hidden = true;
-    renderFilters();
-    renderArticles();
-  });
-}
-
 /* =========================================================
-   MODAL BACA ARTIKEL (ANIMASI ZOOM SPRING)
+   MODAL BACA ARTIKEL
 ========================================================= */
-function updateModalBookmarkButton() {
-  const btn = document.getElementById("modal-bookmark-btn");
-  if (!btn || !state.currentArticleId) return;
-  const isSaved = state.bookmarks.includes(state.currentArticleId);
-  btn.textContent = isSaved ? "Tersimpan (Hapus)" : "Simpan Artikel";
-}
-
 function openArticleModal(articleId) {
   const index = ARTICLES_DATA.findIndex((a) => a.id === articleId);
   if (index === -1) return;
@@ -634,8 +789,6 @@ function openArticleModal(articleId) {
   prevBtn.dataset.target = index > 0 ? ARTICLES_DATA[index - 1].id : "";
   nextBtn.dataset.target = index < ARTICLES_DATA.length - 1 ? ARTICLES_DATA[index + 1].id : "";
 
-  updateModalBookmarkButton();
-
   modal.hidden = false;
   document.body.classList.add("modal-open");
   requestAnimationFrame(() => modal.classList.add("is-open"));
@@ -659,15 +812,11 @@ function initModal() {
   document.getElementById("modal-close-btn").addEventListener("click", closeArticleModal);
   document.getElementById("modal-backdrop").addEventListener("click", closeArticleModal);
 
-  document.getElementById("modal-bookmark-btn").addEventListener("click", () => {
-    if (state.currentArticleId) toggleBookmark(state.currentArticleId);
-  });
-
   document.getElementById("modal-copy-btn").addEventListener("click", () => {
     const article = ARTICLES_DATA.find((a) => a.id === state.currentArticleId);
     if (!article) return;
     copyText(
-      `${article.title}\n${article.excerpt}\n(Sumber: ${article.source} — JejakLestari Bali)`,
+      `${article.title}\n${article.excerpt}\n(Referensi: ${article.source} — JejakLestari Bali)`,
       "Ringkasan artikel disalin!"
     );
   });
@@ -686,30 +835,36 @@ function initModal() {
 }
 
 /* =========================================================
-   UMKM & KONTAK RESMI (ANIMASI COPY MORPH)
+   KONTAK RESMI & DIREKTORI (HORIZONTAL CAROUSEL)
 ========================================================= */
-function renderUMKM() {
-  const container = document.getElementById("umkm-grid");
-  container.innerHTML = UMKM_DATA.map((item) => `
-    <article class="card umkm-card tilt-card">
-      <span class="umkm-card__type">${escapeHTML(item.type)}</span>
-      <h3 class="card__title">${escapeHTML(item.title)}</h3>
-      <p class="card__desc">${escapeHTML(item.description)}</p>
-      <div class="umkm-card__value">${escapeHTML(item.value)}</div>
-      <div class="card__actions" style="width: 100%;">
-        <button type="button" class="btn btn--primary btn--pill btn--sm ripple-target js-copy-umkm" data-label="${escapeHTML(item.copyLabel)}" data-value="${escapeHTML(item.value)}">
-          ${escapeHTML(item.copyLabel)}
-        </button>
-        <a class="btn btn--outline btn--pill btn--sm ripple-target" href="${item.linkUrl}" target="_blank" rel="noopener noreferrer">
-          ${escapeHTML(item.linkLabel)}
-        </a>
-      </div>
-    </article>
+function renderContacts() {
+  const track = document.getElementById("contacts-track");
+  track.innerHTML = CONTACTS_DATA.map((item) => `
+    <div class="carousel-slide">
+      <article class="card contact-card tilt-card">
+        <div class="contact-card__icon" aria-hidden="true">${item.icon}</div>
+        <span class="contact-card__type">${escapeHTML(item.type)}</span>
+        <h3 class="card__title">${escapeHTML(item.title)}</h3>
+        <p class="card__desc">${escapeHTML(item.description)}</p>
+        <div class="contact-card__value">${escapeHTML(item.value)}</div>
+        <div class="card__actions" style="width: 100%;">
+          <button
+            type="button"
+            class="btn btn--primary btn--pill btn--sm ripple-target js-copy-contact"
+            data-label="${escapeHTML(item.copyLabel)}"
+            data-value="${escapeHTML(item.value)}"
+          >${escapeHTML(item.copyLabel)}</button>
+          <a class="btn btn--outline btn--pill btn--sm ripple-target" href="${item.linkUrl}" target="_blank" rel="noopener noreferrer">
+            ${escapeHTML(item.linkLabel)}
+          </a>
+        </div>
+      </article>
+    </div>
   `).join("");
 
-  bindTiltCards(container);
+  bindTiltCards(track);
 
-  container.querySelectorAll(".js-copy-umkm").forEach((btn) => {
+  track.querySelectorAll(".js-copy-contact").forEach((btn) => {
     btn.addEventListener("click", () => {
       copyText(btn.dataset.value, `Disalin: ${btn.dataset.value}`);
       btn.textContent = "Disalin ✓";
@@ -720,171 +875,18 @@ function renderUMKM() {
       }, 1500);
     });
   });
-}
 
-/* =========================================================
-   CHECKLIST & CONFETTI CELEBRATION 100%
-========================================================= */
-function triggerCelebration() {
-  const layer = document.getElementById("celebration-layer");
-  if (!layer) return;
-  const colors = ["#0b1f3b", "#1d4ed8", "#38bdf8", "#93c5fd", "#60a5fa", "#ffffff"];
-
-  for (let i = 0; i < 36; i++) {
-    const dot = document.createElement("span");
-    dot.className = "confetti-dot";
-    const angle = (Math.random() * Math.PI * 2);
-    const dist = 70 + Math.random() * 190;
-    dot.style.left = `${45 + Math.random() * 10}%`;
-    dot.style.top = "35%";
-    dot.style.background = colors[i % colors.length];
-    dot.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
-    dot.style.setProperty("--ty", `${Math.sin(angle) * dist - 40}px`);
-    layer.appendChild(dot);
-    dot.addEventListener("animationend", () => dot.remove());
-  }
-}
-
-function updateChecklistProgress() {
-  const total = CHECKLIST_DATA.length;
-  const done = state.checklist.filter((id) => CHECKLIST_DATA.some((c) => c.id === id)).length;
-  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-  document.getElementById("progress-bar-fill").style.width = `${pct}%`;
-  document.getElementById("progress-bar").setAttribute("aria-valuenow", String(pct));
-  document.getElementById("progress-text").textContent = `${done} dari ${total} selesai (${pct}%)`;
-
-  const msgEl = document.getElementById("progress-message");
-  if (pct === 0) {
-    msgEl.textContent = "Mulai centang kebiasaan baik Anda untuk wisata Bali yang lebih bersih dan berbudaya.";
-  } else if (pct < 100) {
-    msgEl.textContent = "Bagus! Tinggal beberapa langkah lagi menuju perjalanan ramah lingkungan.";
-  } else {
-    msgEl.textContent = "Sempurna! Anda siap menjelajahi Bali secara beretika dan bertanggung jawab.";
-    if (!state.wasCompleted) {
-      triggerCelebration();
-      showToast("100% Siap! Selamat menjelajahi Bali secara lestari!");
-    }
-  }
-  state.wasCompleted = pct === 100;
-}
-
-function renderChecklist() {
-  const container = document.getElementById("checklist-list");
-  container.innerHTML = CHECKLIST_DATA.map((item) => {
-    const checked = state.checklist.includes(item.id);
-    return `
-      <label class="check-item ${checked ? "is-done" : ""}">
-        <input type="checkbox" data-check-id="${escapeHTML(item.id)}" ${checked ? "checked" : ""} />
-        <span>
-          <span class="check-item__title">${escapeHTML(item.title)}</span>
-          <span class="check-item__sub">${escapeHTML(item.sub)}</span>
-        </span>
-      </label>
-    `;
-  }).join("");
-
-  container.querySelectorAll("input[type='checkbox']").forEach((checkbox) => {
-    checkbox.addEventListener("change", () => {
-      const id = checkbox.dataset.checkId;
-      if (checkbox.checked) {
-        if (!state.checklist.includes(id)) state.checklist.push(id);
-      } else {
-        state.checklist = state.checklist.filter((item) => item !== id);
-      }
-      saveJSON(STORAGE_KEYS.checklist, state.checklist);
-      checkbox.closest(".check-item").classList.toggle("is-done", checkbox.checked);
-      updateChecklistProgress();
-    });
-  });
-
-  state.wasCompleted = state.checklist.length === CHECKLIST_DATA.length;
-  updateChecklistProgress();
-}
-
-function initChecklistReset() {
-  document.getElementById("reset-checklist-btn").addEventListener("click", () => {
-    state.checklist = [];
-    state.wasCompleted = false;
-    saveJSON(STORAGE_KEYS.checklist, state.checklist);
-    renderChecklist();
-    showToast("Checklist berhasil direset");
+  initCarousel({
+    trackId: "contacts-track",
+    prevId: "contacts-prev",
+    nextId: "contacts-next",
+    dotsId: "contacts-dots",
+    labelPrefix: "Lihat kontak"
   });
 }
 
 /* =========================================================
-   CATATAN & TIPS WISATAWAN
-========================================================= */
-function renderNotes() {
-  const container = document.getElementById("notes-list");
-  document.getElementById("notes-count").textContent = `${state.notes.length} catatan`;
-
-  container.innerHTML = state.notes.map((note) => `
-    <article class="note-card">
-      <div class="note-card__top">
-        <div>
-          <p class="note-card__author">${escapeHTML(note.name)}</p>
-          <p class="note-card__place">${escapeHTML(note.place)}</p>
-        </div>
-        <span class="note-card__tag">${escapeHTML(note.tag)}</span>
-      </div>
-      <p class="note-card__message">${escapeHTML(note.message)}</p>
-      <div class="note-card__footer">
-        <span>${escapeHTML(note.date || "2026")}</span>
-        ${note.isUser ? `<button type="button" class="delete-note-btn" data-delete-id="${escapeHTML(note.id)}">Hapus</button>` : ""}
-      </div>
-    </article>
-  `).join("");
-
-  container.querySelectorAll("[data-delete-id]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.notes = state.notes.filter((n) => n.id !== btn.dataset.deleteId);
-      saveJSON(STORAGE_KEYS.notes, state.notes);
-      renderNotes();
-      showToast("Catatan dihapus");
-    });
-  });
-}
-
-function initNoteForm() {
-  const form = document.getElementById("note-form");
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = document.getElementById("note-name").value.trim();
-    const place = document.getElementById("note-place").value.trim();
-    const tag = document.getElementById("note-tag").value;
-    const message = document.getElementById("note-message").value.trim();
-
-    if (!name || !place || !message) {
-      showToast("Mohon lengkapi nama, destinasi, dan pesan Anda.");
-      return;
-    }
-
-    const today = new Date().toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "short",
-      year: "numeric"
-    });
-
-    state.notes.unshift({
-      id: `user-${Date.now()}`,
-      name,
-      place,
-      tag,
-      message,
-      date: today,
-      isUser: true
-    });
-
-    saveJSON(STORAGE_KEYS.notes, state.notes);
-    renderNotes();
-    form.reset();
-    showToast("Terima kasih! Tips Anda tersimpan secara lokal.");
-  });
-}
-
-/* =========================================================
-   SUASANA ALAM / OMBAK PELAN (WEB AUDIO API)
+   SUASANA ALAM (WEB AUDIO API)
 ========================================================= */
 function initAmbientAudio() {
   const btn = document.getElementById("audio-btn");
@@ -954,7 +956,7 @@ function initAmbientAudio() {
 }
 
 /* =========================================================
-   SCROLL PROGRESS, TIMELINE FILL, REVEAL & FLOATING NAV
+   SCROLL PROGRESS, TIMELINE FILL, REVEAL & NAV AKTIF
 ========================================================= */
 function initScrollProgress() {
   const topBar = document.getElementById("scroll-progress-bar");
@@ -969,10 +971,8 @@ function initScrollProgress() {
 
     if (timelineWrap && timelineFill) {
       const rect = timelineWrap.getBoundingClientRect();
-      const viewH = window.innerHeight;
-      const raw = (viewH * 0.72 - rect.top) / rect.height;
-      const clamped = Math.min(Math.max(raw, 0), 1);
-      timelineFill.style.transform = `scaleY(${clamped})`;
+      const raw = (window.innerHeight * 0.72 - rect.top) / rect.height;
+      timelineFill.style.transform = `scaleY(${Math.min(Math.max(raw, 0), 1)})`;
     }
   };
 
@@ -996,7 +996,7 @@ function initScrollEffects() {
   document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
   const navItems = document.querySelectorAll(".floating-nav__item");
-  const watchedIds = ["filosofi", "etika", "destinasi", "jurnal", "checklist"];
+  const watchedIds = ["filosofi", "destinasi", "infografis", "jurnal", "kontak"];
 
   const sectionObserver = new IntersectionObserver(
     (entries) => {
@@ -1020,21 +1020,19 @@ function initScrollEffects() {
    MULAI APLIKASI
 ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
-  initHero();
+  initHeroSlideshow();
   initRippleEffect();
   renderHarmony();
   renderPillars();
-  renderTimeline();
   renderDestinations();
+  renderInfographicRings();
+  renderDosDonts();
+  initFactDeck();
+  renderTimeline();
   renderFilters();
   renderArticles();
-  initSearch();
   initModal();
-  renderUMKM();
-  renderChecklist();
-  initChecklistReset();
-  renderNotes();
-  initNoteForm();
+  renderContacts();
   initAmbientAudio();
   initScrollProgress();
   initScrollEffects();
