@@ -1,0 +1,116 @@
+/* =========================================================
+   RESPONSIF MOBILE, TABLET & DESKTOP
+========================================================= */
+@media (max-width: 375px) {
+  .ring-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 640px) {
+  .hero__inner {
+    padding: 140px 32px 64px;
+  }
+
+  .section {
+    padding: 84px 32px;
+  }
+
+  .harmony-grid,
+  .pillars-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dd-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 640px;
+  }
+
+  .section-header--split {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .carousel-slide {
+    flex: 0 0 calc(50% - 9px);
+  }
+
+  .site-footer__row {
+    flex-direction: row;
+    text-align: left;
+  }
+}
+
+@media (min-width: 768px) {
+  .site-header__inner {
+    padding: 18px 32px;
+  }
+
+  .site-header.is-scrolled .site-header__inner {
+    padding: 12px 32px;
+  }
+
+  .top-nav {
+    display: block;
+  }
+
+  .nav-toggle,
+  .mobile-menu {
+    display: none !important;
+  }
+
+  .hero {
+    align-items: center;
+  }
+
+  .hero__inner {
+    padding: 120px 32px 84px;
+  }
+
+  .filter-bar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-header__inner {
+    padding: 20px 40px;
+  }
+
+  .site-header.is-scrolled .site-header__inner {
+    padding: 12px 40px;
+  }
+
+  .hero__inner {
+    padding: 128px 40px 88px;
+  }
+
+  .section {
+    padding: 96px 40px;
+  }
+
+  .ring-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .carousel-slide {
+    flex: 0 0 calc(33.333% - 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

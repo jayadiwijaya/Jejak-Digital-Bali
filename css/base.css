@@ -1,0 +1,350 @@
+/* =========================================================
+   JEJAKLESTARI BALI — DESIGN TOKENS, RESET & TIPOGRAFI APPLE
+========================================================= */
+
+:root {
+  --navy-950: #061324;
+  --navy-900: #0b1e36;
+  --navy-800: #143256;
+  --navy-700: #1b4980;
+  --ocean-600: #0a66c2;
+  --ocean-500: #1d74d1;
+  --ocean-400: #60a5fa;
+  --sky-200: #bfdbfe;
+  --ice-100: #eaf2fb;
+  --ice-50: #f4f7fb;
+  --paper: #f7f9fc;
+  --white: #ffffff;
+
+  --ok-bg: #f0f9f4;
+  --ok-border: #b7e2c9;
+  --ok-text: #115238;
+  --no-bg: #fef3f2;
+  --no-border: #f4c7c3;
+  --no-text: #84251f;
+
+  --text-main: #0e1d30;
+  --text-muted: #52647a;
+  --line-soft: rgba(11, 30, 54, 0.08);
+  --line-strong: rgba(11, 30, 54, 0.18);
+
+  /* SF Pro Native di macOS/iPhone + Inter di Windows/Android */
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+
+  --radius-card: 22px;
+  --radius-btn: 12px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 2px 10px rgba(11, 30, 54, 0.04);
+  --shadow-sm: 0 10px 30px rgba(11, 30, 54, 0.06);
+  --shadow-md: 0 18px 44px rgba(11, 30, 54, 0.1);
+  --shadow-lg: 0 28px 68px rgba(6, 19, 36, 0.24);
+
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-main);
+  background: var(--white);
+  line-height: 1.62;
+  letter-spacing: -0.008em;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+a {
+  font-family: inherit;
+  color: inherit;
+}
+
+a {
+  text-decoration: none;
+}
+
+em {
+  font-style: italic;
+}
+
+/* =========================================================
+   LOGO EMBLEM LINGKARAN TERBARU
+========================================================= */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9f8f3;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+  transition: transform 0.45s var(--ease-spring), box-shadow 0.35s ease;
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.brand-lockup:hover .brand-mark,
+.footer-brand:hover .brand-mark {
+  transform: scale(1.06);
+}
+
+.brand-mark--sm {
+  width: 32px;
+  height: 32px;
+}
+
+.brand-mark--xs {
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 2px 6px rgba(11, 30, 54, 0.14);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.04;
+  text-shadow: 0 1px 10px rgba(6, 19, 36, 0.3);
+}
+
+.brand-text strong {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.brand-text small {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  color: rgba(219, 234, 254, 0.92);
+  margin-top: 2px;
+}
+
+/* =========================================================
+   PROGRES BACA ATAS
+========================================================= */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  z-index: 1100;
+  background: transparent;
+  pointer-events: none;
+}
+
+.scroll-progress__bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #38bdf8, #60a5fa, #93c5fd);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* =========================================================
+   TOMBOL GAYA APPLE / iOS
+========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  padding: 11px 22px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 0.32s var(--ease-apple),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.32s var(--ease-apple);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.965);
+}
+
+.btn--pill {
+  border-radius: var(--radius-pill);
+}
+
+.btn--sm {
+  padding: 9px 16px;
+  font-size: 0.8rem;
+}
+
+.btn--primary {
+  background: var(--navy-900);
+  color: var(--white);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn--primary:hover {
+  background: var(--ocean-600);
+  box-shadow: 0 10px 24px rgba(10, 102, 194, 0.24);
+}
+
+.btn--outline {
+  background: var(--white);
+  border-color: var(--line-strong);
+  color: var(--navy-900);
+}
+
+.btn--outline:hover {
+  border-color: var(--navy-900);
+  background: var(--ice-50);
+}
+
+.btn--subtle {
+  background: var(--ice-100);
+  border-color: transparent;
+  color: var(--navy-900);
+}
+
+.btn--subtle:hover {
+  background: #dae8f8;
+}
+
+.btn--light {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--navy-900);
+  box-shadow: 0 10px 26px rgba(6, 19, 36, 0.2);
+}
+
+.btn--light:hover {
+  background: var(--white);
+  box-shadow: 0 14px 32px rgba(6, 19, 36, 0.28);
+}
+
+.btn--ghost-light {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: var(--white);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.btn--ghost-light:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+.btn.is-copied {
+  background: var(--ok-text);
+  color: var(--white);
+  border-color: var(--ok-text);
+}
+
+/* =========================================================
+   TOAST & REVEAL ANIMATION
+========================================================= */
+.toast {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translate(-50%, -18px) scale(0.96);
+  z-index: 1200;
+  background: rgba(11, 30, 54, 0.88);
+  color: var(--white);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.42s var(--ease-apple);
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.78s var(--ease-apple), transform 0.78s var(--ease-apple);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s var(--ease-apple), transform 0.7s var(--ease-apple);
+}
+
+.reveal-stagger.is-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-stagger.is-visible > *:nth-child(2) { transition-delay: 0.06s; }
+.reveal-stagger.is-visible > *:nth-child(3) { transition-delay: 0.12s; }
+.reveal-stagger.is-visible > *:nth-child(4) { transition-delay: 0.18s; }
